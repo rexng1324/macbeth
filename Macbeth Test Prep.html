@@ -4,36 +4,104 @@
 <meta name="claude:search" content="A Macbeth study site for a Grade 11 English test. It has act-by-act plot summaries, character and theme notes, quote flashcards with speaker, situation and significance, a randomized multiple-choice quiz with feedback, and a practice test with matching, multiple-choice, written and paragraph questions with model answers. Similar to Quizlet-style study tools for Shakespeare.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#e9eeec;--card:#fff;--ink:#1d2a2b;--mut:#55656a;--red:#8e1b2b;--line:#c5d0cd;--ok:#1f7a4d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141c1d;--card:#1e292b;--ink:#e6eceb;--mut:#9fb0b4;--red:#e0788a;--line:#34464a;--ok:#5fcf9a;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:2.1rem;margin:.2em 0 0;letter-spacing:-.01em}
-.sub{color:var(--mut);margin:0 0 16px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
-nav button{font:inherit;font-size:.95rem;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
-nav button[aria-selected=true]{background:var(--red);color:#fff;border-color:var(--red)}
-button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-section{display:none}section.on{display:block}
-details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
-summary{padding:12px 14px;cursor:pointer;font-weight:bold}
-details ul{margin:0;padding:0 14px 12px 34px}
-.box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:12px 16px;margin-bottom:10px}
-.box h3{margin:0 0 4px;font-size:1.05rem}.box p{margin:0}
-.fc{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:220px;padding:22px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
-.fc .q{font-size:1.3rem;font-style:italic}
-.fc .a p{margin:.4em 0}
-.row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.btn{font:inherit;padding:9px 16px;border-radius:6px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
-.btn.alt{background:transparent;color:var(--red)}
-.opt{display:block;width:100%;text-align:left;font:inherit;padding:10px 14px;margin:6px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;cursor:pointer}
-.opt.good{border-color:var(--ok);border-width:2px}.opt.bad{border-color:var(--red);border-width:2px}
-.fb{margin-top:10px;color:var(--mut)}
-.mut{color:var(--mut);font-size:.9rem}
-</style></head><body><main>
-<h1>Macbeth test prep</h1>
-<p class="sub">En11C. Plot, characters, techniques, quotes. Tap to study.</p>
+:root{--bg:#e9ebe3;--card:#fffef8;--ink:#222f46;--mut:#526079;--line:#c5cdc9;--blue:#304fe5;--rule:#dbe5ee;--dot:#cbd0c8;--ok:#13754d;--bad:#bc3933;--tint:#e3e8ff}
+:root.dark{color-scheme:dark;--bg:#19212e;--card:#242f40;--ink:#fafaff;--mut:#c1cbdf;--line:#465269;--blue:#a2baff;--rule:#344258;--dot:#354050;--ok:#87efb6;--bad:#ffaaa4;--tint:#364570}
+body{margin:0;background:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/18px 18px var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar,main{width:min(94%,960px);margin:auto}
+.bar,.row,nav,.intro,.tools,.brand,button{display:flex;align-items:center;gap:10px}
+.bar{height:70px}
+.brand{font-size:22px;font-weight:850;letter-spacing:-1px;margin-right:auto;gap:6px}
+.brand span{color:var(--blue)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;flex:none}
+.brand svg{width:36px;height:36px}
+button,select{font:inherit;font-size:14px;font-weight:650;color:inherit;border:1px solid var(--line);background:var(--card);padding:10px 15px;border-radius:10px;cursor:pointer;justify-content:center;min-height:44px}
+:where(button:hover:not(:disabled)),summary:hover{color:var(--blue);border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.intro{margin:36px 0 28px;gap:24px}
+.cover{width:98px;height:108px;transform:rotate(-6deg);filter:drop-shadow(2px 4px 1px #23304622)}
+small,.mut,#cnt,.tools{font:600 13px/1.6 monospace;color:var(--mut)}
+small{text-transform:uppercase;letter-spacing:1.7px;color:var(--blue)}
+h1{font-size:clamp(38px,6vw,60px);line-height:1.12;margin:2px 0 6px;letter-spacing:-.055em}
+.sub{margin:0;color:var(--mut);font-size:15px}
+nav{gap:5px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 0 #26334a12}
+nav button{flex:auto;border:none;padding:11px 8px;gap:7px}
+nav button[aria-selected=true],.btn:not(.alt),#next{background:#304fe5;color:white;box-shadow:0 3px 0 #2038ad}
+section{display:none;margin:26px auto 80px;max-width:810px}
+section.on{display:block}
+.tools{justify-content:space-between;margin-bottom:12px}
+.tools button{padding:6px 11px;min-height:36px;font-size:13px}
+#cnt{margin-right:auto}
+progress{accent-color:#304fe5;width:100px;height:8px}
+.fc,details,.box,#qbox{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:14px;box-shadow:0 3px 0 #26334a12}
+.fc{position:relative;cursor:pointer;min-height:315px;padding:68px 8%;display:grid;align-content:center;background:linear-gradient(transparent 49px,#ed807a 49px 51px,transparent 51px),repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px) 0 17px;box-shadow:0 8px 0 -3px var(--card),0 9px 0 -3px var(--line),0 16px 0 -6px var(--card),0 17px 0 -6px var(--line),0 15px 24px #222f4615}
+.fc:before,.fc:after{position:absolute;left:0;width:100%;text-align:center;color:var(--mut);font:600 12px monospace;letter-spacing:1.6px;top:18px;content:"WHO SAID IT?"}
+.fc[aria-pressed=true]:before{content:"ANSWER"}
+.fc:after{content:"↻  Tap to flip";top:auto;bottom:18px;letter-spacing:0;background:var(--card);width:126px;left:calc(50% - 63px);padding:3px}
+.q{font:bold clamp(26px,4vw,38px)/1.35 Georgia,serif;text-align:center;letter-spacing:-.025em}
+.a p{margin:0;line-height:34px}
+.row{justify-content:center;margin-top:30px}
+.row button{min-width:112px}
+#hint{text-align:center;margin-top:20px;font:14px system-ui;color:var(--mut)}
+details{padding:0}
+summary{cursor:pointer;font-weight:700;padding:18px}
+li{margin:9px 20px 9px 0}
+.box h3,.box p,#qbox>p{margin:0}
+.box h3{color:var(--blue)}
+select,textarea,.box details{margin-top:12px}
+.opt{width:100%;justify-content:start;text-align:left;margin:8px 0;font-size:16px;font-weight:500;padding:14px}
+.opt:disabled{cursor:default;opacity:1}
+.good,.bad{color:var(--ok);border-color:currentColor;background:color-mix(in srgb,currentColor 9%,var(--card))}
+.bad{color:var(--bad)}
+.good:before{content:"✓"}.bad:before{content:"✕"}
+.fb:not(:empty){padding:14px;background:var(--tint);border-radius:10px;margin-top:14px}
+#msc{display:block;margin-top:10px}
+@media(max-width:740px){
+nav button{flex-direction:column;font-size:12px;padding:7px 2px;line-height:1.2;flex:1;min-width:0;gap:4px;font-size:clamp(10px,3vw,12px)}
+nav{align-items:stretch;gap:2px;padding:4px}
+.intro{margin:22px 0;gap:12px}.cover{width:68px;height:80px}
+.sub{font-size:13px}.bar{height:60px;gap:6px}.bar button{padding:8px}.brand{font-size:18px}
+.fc{padding:60px 6%}.a p{line-height:1.6;margin:8px 0}
+section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
+}
+#blocks.on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;max-width:900px}
+#blocks .box{margin:0;min-width:0;padding:16px}
+#grid,#sample{display:grid;gap:4px}
+#grid{grid-template-columns:repeat(7,1fr);max-width:min(100%,49svh);margin:12px auto}
+#grid button,#sample span{min-height:0;min-width:0;aspect-ratio:1;padding:0;border-radius:5px;background:var(--bg);border:1px solid var(--line)}
+#grid button:disabled{cursor:default}
+#grid .solid,#sample .solid{background:#21887e;border-color:#12695e}
+#grid .ghost{background:#ffcb62;border-color:#925c00}
+#sample{margin:16px 0}
+#sample span:not(.solid){background:transparent;border-style:dashed}
+#gain{color:var(--ok);margin-right:auto}
+#challenge h2{margin:0 0 8px;font-size:21px;outline:none}
+#challenge p{margin-bottom:14px}
+#blocks .tools{margin:0;font-size:15px}
+@media(max-width:820px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{flex-direction:row;font-size:12px;padding:5px 1px;gap:3px}nav svg{width:16px}}
+@media(max-width:650px){
+ #blocks.on{grid-template-columns:1fr;gap:10px;margin-top:12px}
+ #blocks .box{padding:12px}
+ #grid{max-width:min(100%,35svh)}
+ #challenge .opt{margin:5px 0;padding:8px;font-size:14px}
+ main:has(#blocks.on) .intro{display:none}
+ main:has(#blocks.on) nav{margin-top:10px}
+}
+</style></head><body>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="5" width="23" height="27" rx="4" fill="#ffda77" stroke="#24304a" transform="rotate(-12 17 19)"/><rect x="10" y="5" width="22" height="27" rx="4" fill="#304fe5" stroke="#24304a"/><path d="M16 18l4 4 7-9" stroke="white" stroke-width="3"/></svg>Study<span>Desk</span></div>
+<button id="timer" title="Start or pause focus timer" aria-label="Start or pause focus timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 7v4l3 2"/></svg><span id="clock">25:00</span></button>
+<button id="theme" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24"><path d="M21 14A9 9 0 0110 3a8 8 0 0011 11Z"/></svg></button>
+</div></header>
+<main>
+<div class="intro">
+<svg class="cover" viewBox="0 0 100 110" aria-hidden="true" stroke="#27344d" stroke-width="3">
+<rect x="6" y="4" width="88" height="101" rx="6" fill="#ffdf83"/>
+<path d="M15 5v99M24 89h58M29 84h47"/>
+<g transform="rotate(9 53 53)"><path d="M32 64l-6-26 16 12 10-23 10 23 17-12-6 26z" fill="#fffdf6"/><path d="M33 71h39M52 49l4 6-4 5-4-5z" fill="#ff775f"/><circle cx="52" cy="25" r="3" fill="#f47763"/></g>
+<path d="M29 22l5 5m38-7-4 7m9 1 5-2" stroke="#304fe5"/></svg>
+<div><small>English 11 · Test prep</small><h1>Macbeth</h1><p class="sub">William Shakespeare · <span id="stats"></span></p></div></div>
 <nav role="tablist" id="nav"></nav>
 
 <section id="plot"></section>
@@ -41,18 +109,27 @@ details ul{margin:0;padding:0 14px 12px 34px}
 <section id="chars"></section>
 
 <section id="quotes">
-<p class="mut">Tap the card to flip. Know the speaker, the situation and the significance.</p>
+<div class="tools"><progress id="progress" aria-label="Card position"></progress><span id="cnt"></span><button id="shuf"><svg viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>Shuffle</button></div>
 <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip card"></div>
-<div class="row"><button class="btn alt" id="prev">Back</button><button class="btn alt" id="next">Next</button><button class="btn alt" id="shuf">Shuffle</button><span class="mut" id="cnt"></span></div>
+<div class="row"><button id="prev">← Back</button><button id="next">Next →</button></div>
+<p id="hint">Name the speaker, describe the situation and explain why the line matters.</p>
 </section>
 
 <section id="test"></section>
 <section id="quiz">
 <div id="qbox"></div>
 </section>
+<section id="blocks" aria-label="Macbeth Blocks">
+ <div class="box">
+  <div class="tools" role="status"><strong id="points"></strong><span id="gain"></span><span id="lines"></span></div>
+  <div id="grid" role="group" aria-label="Placement board"></div>
+  <p class="mut">Earn 1 point per tile and 10 extra for every full row or column you clear.</p>
+ </div>
+ <div class="box" id="challenge" aria-live="polite"></div>
+</section>
 </main>
 <script>
-var TABS=[["plot","Plot by act"],["chars","Characters & themes"],["quotes","Quotes"],["quiz","Quiz"],["test","Practice test"]];
+var TABS=[["quotes","Flashcards"],["plot","Plot by act"],["chars","Characters"],["quiz","Quiz"],["blocks","Blocks"],["test","Practice test"]];
 var PLOT=[
 ["Act I: Prophecy and temptation",["Witches plan to meet Macbeth after the battle (i).","Macbeth kills the rebel Macdonwald; Cawdor is captured. Duncan orders Cawdor's execution and names Macbeth the new Thane of Cawdor (ii).","Witches tell Macbeth he'll be Cawdor and king, and tell Banquo his children will be kings. Ross and Angus confirm the Cawdor title (iii).","Duncan names Malcolm Prince of Cumberland (heir) and plans to stay at Inverness (iv).","Lady Macbeth reads the letter, fears Macbeth is too kind, and calls on spirits to \"unsex\" her (v).","Duncan arrives at Inverness; Lady M plays the perfect hostess (vi).","Macbeth lists reasons not to kill Duncan; Lady M attacks his manhood, plans to drug the guards and frame them (vii)."]],
 ["Act II: The murder",["Dark night. Macbeth sees the dagger, hears the bell and goes to kill Duncan (i).","Lady M is startled by the owl. Macbeth returns shaken, still holding the daggers; she returns them. He hears \"Sleep no more\" and says the sea couldn't wash his hands clean (ii).","Porter scene (hell-gate humour). Macduff finds the body. Macbeth kills the guards. Lady M faints. Malcolm and Donalbain flee (iii).","Unnatural events (dark day, horses eat each other, owl kills falcon). Malcolm and Donalbain are blamed; Macbeth to be crowned; Macduff stays home (iv)."]],
@@ -119,24 +196,44 @@ var MC=[
 ["Who is Banquo's descendant, connected to the play?",["King James I","Henry VIII","Elizabeth I","Richard III"],0,"Shakespeare flatters the king by portraying Banquo as noble."]];
 function $(i){return document.getElementById(i)}
 function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-var nav=$("nav");TABS.forEach(function(t,i){var b=document.createElement("button");b.textContent=t[1];b.setAttribute("role","tab");b.onclick=function(){show(t[0])};b.id="t_"+t[0];nav.appendChild(b)});
-function show(id){TABS.forEach(function(t){$(t[0]).classList.toggle("on",t[0]==id);$("t_"+t[0]).setAttribute("aria-selected",t[0]==id)});try{location.hash=id}catch(e){}}
+const icons={
+ blocks:"M3 3h7v7H3z M3 14h7v7H3z M14 14h7v7h-7z",
+ quotes:"M3 7h15v13H3z M6 4h15v13",
+ plot:"M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+ chars:"M15 8a4 4 0 11-8 0 4 4 0 018 0M3 21a8 7 0 0116 0M18 5q5 3 0 6m1 4q3 1 3 5",
+ quiz:"M12 2a10 10 0 100 20 10 10 0 000-20M9 9a3 3 0 116 0c0 3-3 2-3 5m0 3v.1",
+ test:"M8 5H4v17h16V5h-4M8 2h8v5H8zM8 12h8m-8 5h6"
+};
+var nav=$("nav");TABS.forEach(function(t,i){var b=document.createElement("button");b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[t[0]]+'"/></svg>'+t[1];b.setAttribute("role","tab");b.onclick=function(){show(t[0])};b.id="t_"+t[0];nav.appendChild(b)});
+function show(id){TABS.forEach(function(t){$(t[0]).classList.toggle("on",t[0]==id);$("t_"+t[0]).setAttribute("aria-selected",t[0]==id)});if(location.hash!="#"+id)history.pushState(null,"","#"+id);
+window.scrollTo(0,0);}
 $("plot").innerHTML=PLOT.map(function(a,i){return"<details"+(i?"":" open")+"><summary>"+a[0]+"</summary><ul>"+a[1].map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul></details>"}).join("");
 $("chars").innerHTML="<h2>Characters</h2>"+CH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("")+"<h2>Themes and techniques</h2>"+TH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("");
 var deck=Q.slice(),ci=0,flip=false;
-function card(){var c=deck[ci];$("fc").innerHTML=flip?'<div class="a"><p><b>Speaker:</b> '+c[1]+"</p><p><b>Situation:</b> "+c[2]+"</p><p><b>Significance:</b> "+c[3]+"</p></div>":'<div class="q">&ldquo;'+c[0]+"&rdquo;</div>";$("cnt").textContent=(ci+1)+" / "+deck.length}
+function card(){
+$("fc").setAttribute("aria-pressed",flip);
+$("progress").max=deck.length;
+$("progress").value=ci+1;
+var c=deck[ci];$("fc").innerHTML=flip?'<div class="a"><p><b>Speaker:</b> '+c[1]+"</p><p><b>Situation:</b> "+c[2]+"</p><p><b>Significance:</b> "+c[3]+"</p></div>":'<div class="q">&ldquo;'+c[0]+"&rdquo;</div>";$("cnt").textContent=(ci+1)+" / "+deck.length}
 $("fc").onclick=function(){flip=!flip;card()};
 $("fc").onkeydown=function(e){if(e.key=="Enter"||e.key==" "){e.preventDefault();flip=!flip;card()}};
 $("next").onclick=function(){ci=(ci+1)%deck.length;flip=false;card()};
 $("prev").onclick=function(){ci=(ci-1+deck.length)%deck.length;flip=false;card()};
 $("shuf").onclick=function(){deck=sh(Q);ci=0;flip=false;card()};
+function markAnswers(buttons, selected, correct){
+ buttons.forEach((button,index)=>{
+   button.disabled=true;
+   if(index===correct)button.classList.add("good");
+   else if(index===selected)button.classList.add("bad");
+ });
+}
 var qs,qi,sc;
 function start(){qs=sh(MC);qi=0;sc=0;ask()}
 function ask(){var b=$("qbox");if(qi>=qs.length){b.innerHTML="<h2>Score: "+sc+" / "+qs.length+"</h2><p>"+(sc>=qs.length*.8?"Strong. Review the quotes once more.":"Revisit the plot and quote tabs, then try again.")+'</p><button class="btn" id="again">Try again</button>';$("again").onclick=start;return}
 var q=qs[qi],o=sh(q[1].map(function(t,i){return[t,i==q[2]]}));
-b.innerHTML='<p class="mut">Question '+(qi+1)+" of "+qs.length+"</p><h3>"+q[0]+"</h3>"+o.map(function(x,i){return'<button class="opt" data-i="'+i+'">'+x[0]+"</button>"}).join("")+'<div class="fb" id="fb"></div>';
+b.innerHTML='<p class="mut">Question '+(qi+1)+" of "+qs.length+"</p><h3>"+q[0]+"</h3>"+o.map(function(x,i){return'<button class="opt" data-i="'+i+'">'+x[0]+"</button>"}).join("")+'<div role="status" class="fb" id="fb"></div>';
 var bs=b.querySelectorAll(".opt"),done=false;
-bs.forEach(function(el,i){el.onclick=function(){if(done)return;done=true;if(o[i][1])sc++;bs.forEach(function(e,j){e.classList.add(o[j][1]?"good":(j==i?"bad":""))});$("fb").innerHTML=(o[i][1]?"Correct. ":"Not quite. ")+q[3]+'<div class="row"><button class="btn" id="nx">'+(qi+1==qs.length?"See score":"Next")+"</button></div>";$("nx").onclick=function(){qi++;ask()}}})}
+bs.forEach(function(el,i){el.onclick=function(){if(done)return;done=true;if(o[i][1])sc++;markAnswers(bs,i,o.findIndex(x=>x[1]));$("fb").innerHTML=(o[i][1]?"Correct. ":"Not quite. ")+q[3]+'<div class="row"><button class="btn" id="nx">'+(qi+1==qs.length?"See score":"Next")+"</button></div>";$("nx").onclick=function(){qi++;ask()}}})}
 var BANK=["Macbeth","Lady Macbeth","Banquo","Duncan","Macduff","Donalbain","Lady Macduff","Angus","The Witches"];
 var MT=[["Fair is foul, and foul is fair.",8],["There's no art to find the mind's construction in the face.",3],["Out, damned spot!",1],["I must also feel it as a man.",4],["There's daggers in men's smiles.",5],["The instruments of darkness tell us truths.",2],["...like a giant's robe upon a dwarfish thief.",7],["Tomorrow, and tomorrow, and tomorrow...",0],["I have done no harm. But I remember now I am in this earthly world...",6],["Nought's had, all's spent, where our desire is got without content.",1]];
 var M2=[["\"Stars, hide your fires\" is an example of:",["Simile","Apostrophe","Foil","Foreshadowing"],1,"Macbeth addresses the stars as if they could hear him."],["What mistake does Macbeth make after killing Duncan?",["He kills Malcolm","He forgets the bell","He keeps the daggers","He wakes Banquo"],2,"Lady M returns them because he refuses to go back."],["Who brings Macbeth the news that he is Thane of Cawdor?",["Ross and Angus","Lennox and Macduff","Banquo and Fleance","Duncan and Malcolm"],0,"They arrive right after the witches vanish."],["What does the owl killing the falcon symbolize?",["Macduff's escape","Banquo's ghost","The witches' power","Macbeth killing Duncan"],3,"A lesser bird kills a nobler one: an unnatural act, like regicide."],["Which apparition warns Macbeth to beware Macduff?",["The armed head","The bloody child","The crowned child","The line of kings"],0,"First apparition (IV.i)."],["Where is Malcolm in III.vi, and why does Macduff go there?",["France, to hide","England, to raise an army","Ireland, to marry","Norway, to trade"],1,"He is with the King of England; Macduff joins him to help rescue Scotland."],["Why does Lady Macbeth faint in II.iii?",["She is genuinely ill","She sees Banquo","To draw attention away from Macbeth","She is drugged"],2,"Macbeth just revealed he killed the guards."],["Why is Banquo a foil for Macbeth?",["He is also ambitious","He hears the same prophecy but resists temptation","He is the king's son","He kills Duncan"],1,"Contrast highlights Macbeth's choices."]];
@@ -145,12 +242,170 @@ var P=[["How does Macbeth change between I.iii and V.viii? Refer to at least two
 var h='<p class="mut">Mirrors the test format. Try it without notes, then check.</p><h2>Part A: Matching</h2><p class="mut">Who says it? Names may be used more than once.</p>';
 MT.forEach(function(m,i){h+='<div class="box"><p>'+(i+1)+'. &ldquo;'+m[0]+'&rdquo;</p><select id="m'+i+'"><option value="">Choose speaker</option>'+BANK.map(function(b,j){return'<option value="'+j+'">'+b+'</option>'}).join('')+'</select> <span id="r'+i+'"></span></div>'});
 h+='<button class="btn" id="mchk">Check matching</button> <b id="msc"></b><h2>Part B: Multiple choice</h2>';
-M2.forEach(function(q,i){h+='<div class="box" data-q="'+i+'"><p>'+(i+1)+'. '+q[0]+'</p>'+q[1].map(function(t,j){return'<button class="opt" data-j="'+j+'">'+t+'</button>'}).join('')+'<div class="fb"></div></div>'});
+M2.forEach(function(q,i){h+='<div class="box" data-q="'+i+'"><p>'+(i+1)+'. '+q[0]+'</p>'+q[1].map(function(t,j){return'<button class="opt" data-j="'+j+'">'+t+'</button>'}).join('')+'<div role="status" class="fb"></div></div>'});
 function wr(arr,rows){return arr.map(function(q,i){return'<div class="box"><p>'+(i+1)+'. '+q[0]+'</p><textarea rows="'+rows+'" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea><details><summary>Model answer</summary><p style="padding:0 14px 10px">'+q[1]+'</p></details></div>'}).join('')}
 h+='<h2>Part C: Written answer</h2><p class="mut">2 to 4 sentences each.</p>'+wr(W,4)+'<h2>Part D: Paragraph response</h2><p class="mut">Use specific quotes and details.</p>'+wr(P,8);
 $("test").innerHTML=h;
 $("mchk").onclick=function(){var s=0;MT.forEach(function(m,i){var v=$("m"+i).value,ok=v!==""&&+v===m[1];if(ok)s++;$("r"+i).textContent=ok?"Correct":"Answer: "+BANK[m[1]]});$("msc").textContent=s+" / "+MT.length};
-document.querySelectorAll("[data-q]").forEach(function(bx){var q=M2[+bx.dataset.q],done=false,bs=bx.querySelectorAll(".opt");bs.forEach(function(b){b.onclick=function(){if(done)return;done=true;var j=+b.dataset.j;bs.forEach(function(e,k){e.classList.add(k==q[2]?"good":(k==j?"bad":""))});bx.querySelector(".fb").textContent=(j==q[2]?"Correct. ":"Not quite. ")+q[3]}})});
+document.querySelectorAll("[data-q]").forEach(function(bx){var q=M2[+bx.dataset.q],done=false,bs=bx.querySelectorAll(".opt");bs.forEach(function(b){b.onclick=function(){if(done)return;done=true;var j=+b.dataset.j;markAnswers(bs,j,q[2]);bx.querySelector(".fb").textContent=(j==q[2]?"Correct. ":"Not quite. ")+q[3]}})});
 start();card();
-var h=(location.hash||"").slice(1);show(TABS.some(function(t){return t[0]==h})?h:"plot");
+$("stats").textContent=Q.length+" cards · "+MC.length+" quiz questions";
+function route(){
+ const id=location.hash.slice(1);
+ if(!TABS.some(t=>t[0]===id))history.replaceState(null,"","#quotes");
+ show(location.hash.slice(1));
+}
+window.addEventListener("hashchange",route);
+window.addEventListener("load",()=>requestAnimationFrame(()=>window.scrollTo(0,0)));
+route();
+document.addEventListener("keydown",event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey||!$("quotes").classList.contains("on"))return;
+ if(event.key==="ArrowLeft")$("prev").click();
+ if(event.key==="ArrowRight")$("next").click();
+});
+const root=document.documentElement;
+root.classList.toggle("dark",matchMedia("(prefers-color-scheme: dark)").matches);
+$("theme").onclick=()=>root.classList.toggle("dark");
+let remaining=1500,deadline,interval;
+function tick(){
+ remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+ $("clock").textContent=[Math.floor(remaining/60),remaining%60].map(n=>String(n).padStart(2,"0")).join(":");
+ if(!remaining){clearInterval(interval);interval=null;$("timer").setAttribute("aria-pressed","false");$("clock").textContent="Done!"}
+}
+$("timer").onclick=()=>{
+ if(interval){tick();clearInterval(interval);interval=null}
+ else{deadline=Date.now()+(remaining||1500)*1000;interval=setInterval(tick,250);tick()}
+ $("timer").setAttribute("aria-pressed",Boolean(interval));
+};
+function initBlocks(){
+ const board=$("grid"), panel=$("challenge");
+ const shapes=["11","111","1111","11/11","10/11","10/10/11","111/010"];
+ const speakers=[...new Set(Q.map(card=>card[1]))];
+ const questions=MC.concat(Q.map(([quote,name,scene])=>[
+   'Who says “'+quote+'”', [name,...sh(speakers.filter(s=>s!==name)).slice(0,3)],0,scene
+ ]));
+ let queue, current, piece, score, lines, occupied;
+ const cells=Array.from({length:49},(_,i)=>{
+   const cell=document.createElement("button");
+   cell.onmouseenter=cell.onfocus=()=>preview(i);
+   cell.onblur=cell.onmouseleave=()=>preview(-1);
+   cell.onclick=()=>place(i);
+   board.append(cell);
+   return cell;
+ });
+ function reset(){
+   occupied=new Set();
+   score=lines=0;
+   $("gain").textContent="";
+   queue=[];
+   ask();
+ }
+ function prompt(title,description){
+   const heading=document.createElement("h2"), text=document.createElement("p");
+   heading.textContent=title;
+   heading.tabIndex=-1;
+   text.textContent=description;
+   panel.replaceChildren(heading,text);
+   if($("blocks").classList.contains("on"))heading.focus({preventScroll:true});
+ }
+ function action(label,handler,style="btn"){
+   const button=document.createElement("button");
+   button.textContent=label;
+   button.className=style;
+   button.onclick=handler;
+   panel.append(button);
+   return button;
+ }
+ function ask(){
+   piece=null;
+   paint();
+   if(!queue.length){
+     queue=sh(questions);
+     if(queue[0]===current)queue.push(queue.shift());
+   }
+   current=queue.shift();
+   const [question,choices,key,why]=current;
+   prompt("Earn a piece",question);
+   sh(Object.keys(choices)).forEach(k=>action(choices[k],()=>{
+     if(Number(k)===key)return earn();
+     queue.splice(3,0,current);
+     prompt("Answer · "+choices[key],why);
+     action("Next question",()=>ask());
+   },"opt"));
+ }
+ function rotate(){
+   piece=Array.from(piece[0],(_,x)=>piece.map(row=>row[x]).reverse().join(""));
+ }
+ function footprint(i){
+   if(!piece||i<0||i%7+piece[0].length>7||i+7*(piece.length-1)>=49)return null;
+   const tiles=[];
+   piece.forEach((row,y)=>Array.from(row).forEach((bit,x)=>{
+     if(bit==="1")tiles.push(i+y*7+x);
+   }));
+   return tiles.some(t=>occupied.has(t))?null:tiles;
+ }
+ function paint(){
+   $("points").textContent="Score "+score;
+   $("lines").textContent=lines+(lines===1?" line":" lines");
+   cells.forEach((cell,i)=>{
+     cell.disabled=!footprint(i);
+     cell.className=occupied.has(i)?"solid":"";
+     cell.setAttribute("aria-label","Row "+(1+Math.floor(i/7))+", column "+(1+i%7)+(occupied.has(i)?", filled":""));
+   });
+ }
+ function preview(i){
+   const tiles=footprint(i)||[];
+   cells.forEach((cell,j)=>cell.classList.toggle("ghost",tiles.includes(j)));
+ }
+ function earn(){
+   piece=sh(shapes)[0].split("/");
+   for(let turn=0;turn<4;turn++){
+     if(cells.some((_,i)=>footprint(i)))return offer();
+     rotate();
+   }
+   piece=null;
+   paint();
+   prompt("No room left","This shape won’t fit in any rotation. Final score · "+score);
+   action("Play again",reset);
+ }
+ function offer(){
+   paint();
+   prompt("Place your piece",cells.some(c=>!c.disabled)?
+     "Choose the top left corner of the shape’s outline on the grid.":"Rotate to find a space.");
+   const sample=document.createElement("div");
+   sample.id="sample";
+   function drawShape(){
+     sample.style.gridTemplateColumns="repeat("+piece[0].length+",24px)";
+     sample.replaceChildren(...Array.from(piece.join(""),bit=>{
+       const tile=document.createElement("span");
+       if(bit==="1")tile.className="solid";
+       return tile;
+     }));
+   }
+   drawShape();
+   panel.append(sample);
+   action("↻ Rotate",()=>{rotate();offer();panel.querySelector("button").focus({preventScroll:true})});
+ }
+ function place(i){
+   const tiles=footprint(i);
+   if(!tiles)return;
+   tiles.forEach(t=>occupied.add(t));
+   // Collect all completed lines before removing intersections.
+   const complete=[];
+   for(let n=0;n<7;n++){
+     for(const [base,stride] of [[7*n,1],[n,7]]){
+       const line=Array.from({length:7},(_,k)=>base+k*stride);
+       if(line.every(t=>occupied.has(t)))complete.push(line);
+     }
+   }
+   complete.flat().forEach(t=>occupied.delete(t));
+   lines+=complete.length;
+   const gain=tiles.length+10*complete.length;
+   score+=gain;
+   $("gain").textContent="+"+gain;
+   ask();
+ }
+ reset();
+}
+initBlocks();
 </script></body></html>
