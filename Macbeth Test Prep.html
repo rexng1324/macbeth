@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Macbeth Test Prep</title>
+<meta name="claude:search" content="A Macbeth study site for a Grade 11 English test. It has act-by-act plot summaries, character and theme notes, quote flashcards with speaker, situation and significance, a randomized multiple-choice quiz with feedback, and a practice test with matching, multiple-choice, written and paragraph questions with model answers. Similar to Quizlet-style study tools for Shakespeare.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9eeec;--card:#fff;--ink:#1d2a2b;--mut:#55656a;--red:#8e1b2b;--line:#c5d0cd;--ok:#1f7a4d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141c1d;--card:#1e292b;--ink:#e6eceb;--mut:#9fb0b4;--red:#e0788a;--line:#34464a;--ok:#5fcf9a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:2.1rem;margin:.2em 0 0;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 16px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+nav button{font:inherit;font-size:.95rem;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--red);color:#fff;border-color:var(--red)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section{display:none}section.on{display:block}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+summary{padding:12px 14px;cursor:pointer;font-weight:bold}
+details ul{margin:0;padding:0 14px 12px 34px}
+.box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:12px 16px;margin-bottom:10px}
+.box h3{margin:0 0 4px;font-size:1.05rem}.box p{margin:0}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:220px;padding:22px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.fc .q{font-size:1.3rem;font-style:italic}
+.fc .a p{margin:.4em 0}
+.row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.btn{font:inherit;padding:9px 16px;border-radius:6px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+.btn.alt{background:transparent;color:var(--red)}
+.opt{display:block;width:100%;text-align:left;font:inherit;padding:10px 14px;margin:6px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.opt.good{border-color:var(--ok);border-width:2px}.opt.bad{border-color:var(--red);border-width:2px}
+.fb{margin-top:10px;color:var(--mut)}
+.mut{color:var(--mut);font-size:.9rem}
+</style></head><body><main>
+<h1>Macbeth test prep</h1>
+<p class="sub">En11C. Plot, characters, techniques, quotes. Tap to study.</p>
+<nav role="tablist" id="nav"></nav>
+
+<section id="plot"></section>
+
+<section id="chars"></section>
+
+<section id="quotes">
+<p class="mut">Tap the card to flip. Know the speaker, the situation and the significance.</p>
+<div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip card"></div>
+<div class="row"><button class="btn alt" id="prev">Back</button><button class="btn alt" id="next">Next</button><button class="btn alt" id="shuf">Shuffle</button><span class="mut" id="cnt"></span></div>
+</section>
+
+<section id="test"></section>
+<section id="quiz">
+<div id="qbox"></div>
+</section>
+</main>
+<script>
+var TABS=[["plot","Plot by act"],["chars","Characters & themes"],["quotes","Quotes"],["quiz","Quiz"],["test","Practice test"]];
+var PLOT=[
+["Act I: Prophecy and temptation",["Witches plan to meet Macbeth after the battle (i).","Macbeth kills the rebel Macdonwald; Cawdor is captured. Duncan orders Cawdor's execution and names Macbeth the new Thane of Cawdor (ii).","Witches tell Macbeth he'll be Cawdor and king, and tell Banquo his children will be kings. Ross and Angus confirm the Cawdor title (iii).","Duncan names Malcolm Prince of Cumberland (heir) and plans to stay at Inverness (iv).","Lady Macbeth reads the letter, fears Macbeth is too kind, and calls on spirits to \"unsex\" her (v).","Duncan arrives at Inverness; Lady M plays the perfect hostess (vi).","Macbeth lists reasons not to kill Duncan; Lady M attacks his manhood, plans to drug the guards and frame them (vii)."]],
+["Act II: The murder",["Dark night. Macbeth sees the dagger, hears the bell and goes to kill Duncan (i).","Lady M is startled by the owl. Macbeth returns shaken, still holding the daggers; she returns them. He hears \"Sleep no more\" and says the sea couldn't wash his hands clean (ii).","Porter scene (hell-gate humour). Macduff finds the body. Macbeth kills the guards. Lady M faints. Malcolm and Donalbain flee (iii).","Unnatural events (dark day, horses eat each other, owl kills falcon). Malcolm and Donalbain are blamed; Macbeth to be crowned; Macduff stays home (iv)."]],
+["Act III: Tyranny and paranoia",["Banquo suspects Macbeth. Macbeth hires two murderers to kill Banquo and Fleance (i).","Lady M is unhappy; Macbeth has nightmares and keeps the plan from her (ii).","A third murderer appears. Banquo is killed; Fleance escapes (iii).","At the banquet, Banquo's ghost sits in Macbeth's seat. Macbeth gives himself away; Lady M ends the feast. He decides to see the witches again (iv).","(Scene v is not Shakespeare's: skip.)","Lennox hints that he suspects Macbeth. Malcolm is in England; Macduff goes to join him (vi)."]],
+["Act IV: Macbeth goes too far",["Witches' cauldron. Apparitions: armed head (beware Macduff), bloody child (none of woman born can harm you), crowned child with tree (safe until Birnam Wood moves). Procession of eight kings with Banquo. Macbeth vows to act on every impulse (i).","Lady Macduff and her son are murdered (ii).","Malcolm tests Macduff's loyalty. England will help. Macduff learns his family is dead and vows revenge (iii)."]],
+["Act V: Downfall",["Lady M sleepwalks, trying to wash away imaginary blood (i).","Scottish thanes desert to Malcolm. Macbeth feels weary and isolated. Lady M dies; \"Tomorrow...\" speech (ii, iii, v).","Malcolm's soldiers cut branches from Birnam Wood to hide their numbers (iv).","Macbeth kills Young Siward, then learns Macduff was born by C-section. Macduff kills and beheads him. Malcolm becomes king (vii, viii)."]]];
+var CH=[
+["Macbeth","Brave soldier turned tyrant. Tragic hero: a noble man brought down by ambition, with a fatal flaw. Guilt grows, then numbness."],
+["Lady Macbeth","Drives the murder, mocks Macbeth's manhood, then breaks down with guilt. Roles switch: he grows ruthless as she unravels (sleepwalking, death)."],
+["Banquo","Foil for Macbeth: hears the same prophecies but stays loyal. Ancestor of King James I, so Shakespeare flatters the king."],
+["Duncan","Good, trusting king. Misjudges Cawdor and then Macbeth (dramatic irony)."],
+["Macduff","Suspects Macbeth early, skips the coronation, kills Macbeth. Shows grief is manly (\"I must also feel it as a man\")."],
+["Malcolm","Duncan's heir; flees to England, tests Macduff, restores order as king."],
+["Witches","Deliver paradoxical, ambiguous prophecies. Set up the supernatural and the theme fair is foul."],
+["Fleance / Porter / Lennox","Fleance's escape keeps Banquo's prophecy alive. Porter: comic relief and hell imagery. Lennox: verbal irony hinting at Macbeth's guilt."]];
+var TH=[
+["Fair is foul","Appearances deceive. Paradox, opposites everywhere (\"False face must hide what the false heart doth know\")."],
+["Ambition and guilt","Unchecked ambition destroys; blood and sleep imagery show guilt."],
+["Manhood","Lady M uses \"be a man\" to push Macbeth. Macduff offers a different idea of manhood."],
+["Nature and order","Unnatural events mirror the crime: dark day, horses eating each other, owl kills falcon. Order is restored when Malcolm is crowned."],
+["Fate vs free will","Prophecies predict, but Macbeth chooses to act on them."],
+["Dramatic irony","The audience knows what characters don't: Duncan's trust, Macduff pitying Lady M."],
+["Techniques to name","Soliloquy, aside, apostrophe, personification, paradox, symbolism (blood, dagger, sleep), foil, hyperbole, verbal irony, prose vs verse (Lady M's sleepwalking is prose; witches speak in trochaic tetrameter chant)."]];
+var Q=[
+["Fair is foul, and foul is fair.","The Witches","I.i, closing line of the play's opening scene","Paradox that sets the tone and theme: appearances are deceptive, good and evil blur."],
+["So foul and fair a day I have not seen.","Macbeth","I.iii, his first line, on meeting the witches","Echoes the witches' paradox; links Macbeth to them before they speak to him."],
+["Why do you dress me in borrowed robes?","Macbeth","I.iii, when Ross and Angus call him Thane of Cawdor","Clothing imagery; shows his disbelief and already hints at his ambition."],
+["And oftentimes, to win us to our harm, the instruments of darkness tell us truths.","Banquo","I.iii, warning Macbeth about the witches","Warns that evil may tell small truths to lure us into disaster. Contrasts Banquo's caution with Macbeth."],
+["There's no art to find the mind's construction in the face.","Duncan","I.iv, about the traitor Cawdor","Dramatic irony: he says it right before trusting Macbeth, who is also a traitor."],
+["Stars, hide your fires.","Macbeth","I.iv, aside after Malcolm is named heir","Apostrophe/personification: he wants darkness to hide his desires. Echoed by Lady M's \"Come, thick night.\""],
+["Come, thick night... that my keen knife see not the wound it makes.","Lady Macbeth","I.v, soliloquy after reading the letter","She wants to be rid of weakness and conscience; shows her ambition and ruthlessness."],
+["False face must hide what the false heart doth know.","Macbeth","I.vii, agreeing to the murder","Appearance vs reality: he must act loyal and innocent while planning murder."],
+["Is this a dagger which I see before me?","Macbeth","II.i, soliloquy before murdering Duncan","Hallucination: a \"dagger of the mind\" shows his guilt and conflicted conscience."],
+["Macbeth does murder sleep.","Macbeth","II.ii, after the murder","Sleep is innocence and peace; he fears he will never rest. Guilt theme."],
+["Will all great Neptune's ocean wash this blood clean from my hand?","Macbeth","II.ii, looking at his bloody hands","Hyperbole and blood imagery: his guilt is permanent. Lady M thinks \"a little water clears us\"."],
+["There's daggers in men's smiles.","Donalbain","II.iii, deciding to flee with Malcolm","Appearances deceive: smiling people may hide murderous intent. Sets up fair is foul."],
+["Nought's had, all's spent, where our desire is got without content.","Lady Macbeth","III.ii, after becoming queen","Getting what she wanted has not made her happy."],
+["Be innocent of the knowledge, dearest chuck.","Macbeth","III.ii, keeping the plan to kill Banquo from her","Shows the role reversal: Macbeth now acts alone and she is shut out."],
+["I am in blood stepp'd in so far, that, should I wade no more, returning were as tedious as go o'er.","Macbeth","III.iv, after the ghost leaves","He feels it is easier to keep killing than turn back. A turning point toward tyranny."],
+["The very firstlings of my heart shall be the firstlings of my hand.","Macbeth","IV.i, after the apparitions","He will act on every impulse without thinking, leading to the murder of Macduff's family."],
+["I have done no harm. But I remember now I am in this earthly world, where to do harm is often laudable, to do good sometime accounted dangerous folly.","Lady Macduff","IV.ii, before the murderers arrive","In Macbeth's Scotland, good is punished and evil rewarded. Fair is foul."],
+["I must also feel it as a man.","Macduff","IV.iii, after hearing his family is dead","Contrasts Lady M's \"be a man\": true manhood includes grief and compassion."],
+["Out, damned spot!","Lady Macbeth","V.i, sleepwalking","Imaginary blood from Duncan's murder; ironic since she once said water would clear them. Written in prose, showing her broken mind."],
+["Now does he feel his title hang loose about him, like a giant's robe upon a dwarfish thief.","Angus","V.ii","Echoes \"borrowed robes\": Macbeth has gone from hero to illegitimate, hated king."],
+["Canst thou not minister to a mind diseased, pluck from the memory a rooted sorrow?","Macbeth","V.iii, to the Doctor","He is thinking of Lady Macbeth and, by extension, his own guilt, which no doctor can cure."],
+["Tomorrow, and tomorrow, and tomorrow...","Macbeth","V.v, after hearing Lady M has died","Nihilism: life is meaningless, \"a walking shadow\". Metaphors, repetition, and a tone of exhaustion."],
+["Bear-like I must fight the course.","Macbeth","V.vii","Bear-baiting analogy: he is trapped, tied to a stake and must fight to the end."]];
+var MC=[
+["Who does Macbeth kill in the opening battle?",["Macdonwald","Cawdor","Siward","Banquo"],0,"He kills the rebel Macdonwald; Cawdor is executed by Duncan's order."],
+["What is the first prophecy that comes true?",["Macbeth is Thane of Cawdor","Macbeth is king","Banquo's sons are kings","Fleance dies"],0,"Ross and Angus announce his new title right after the witches vanish."],
+["Where does Duncan die?",["Inverness","Dunsinane","Forres","England"],0,"Macbeth's castle at Inverness."],
+["Which scene is NOT by Shakespeare?",["III.v","II.iii","IV.i","V.i"],0,"III.v (song and dance added later) is skipped."],
+["What is the role of the Porter's scene?",["Comic relief and hell imagery","To reveal the murderer","To start the battle","To announce the coronation"],0,"It lightens tension and frames Inverness as hell's gate."],
+["What does the dagger soliloquy show?",["Guilt and a conflicted conscience","Lady M's plan","The witches' power","Macbeth's loyalty"],0,"It's a hallucination, a 'dagger of the mind'."],
+["Why does Macbeth see Banquo's ghost only himself?",["It represents his guilt","The ghost is real","Lady M can see it too","The guests are drunk"],0,"The ghost symbolizes his guilt and paranoia."],
+["How does Fleance's escape matter?",["Keeps Banquo's prophecy alive","Ends the witches' power","Makes Macbeth safe","Starts the war"],0,"Banquo's line will still produce kings."],
+["Who is Macbeth's foil?",["Banquo","Duncan","Siward","Lennox"],0,"Banquo hears the same prophecies but stays loyal."],
+["Which prophecy does Macduff fulfill?",["None of woman born (C-section)","Birnam Wood moves","Banquo's kings","Macbeth becomes Cawdor"],0,"He was 'untimely ripped' from his mother's womb."],
+["How does Birnam Wood 'move'?",["Soldiers carry branches as camouflage","An earthquake","Witches' magic","Macbeth imagines it"],0,"Malcolm orders every soldier to cut a bough (V.iv)."],
+["Which device is 'Fair is foul, and foul is fair'?",["Paradox","Simile","Alliteration only","Foreshadowing only"],0,"Opposites coexist: paradox."],
+["Why is Lady M's sleepwalking in prose?",["Shows her mind has broken down","She is a commoner","Shakespeare ran out of time","It's the witches' style"],0,"Prose signals loss of control and order."],
+["What does 'I must also feel it as a man' contrast?",["Lady M's 'be a man' insults","Banquo's loyalty","The witches' prophecies","Duncan's trust"],0,"Macduff shows manhood includes feeling."],
+["Which line shows dramatic irony?",["Duncan: 'no art to find the mind's construction in the face'","Witches: 'Fair is foul'","Macbeth: 'Out, out'","Banquo: 'Good sir'"],0,"He says it just before trusting Macbeth."],
+["Who is Banquo's descendant, connected to the play?",["King James I","Henry VIII","Elizabeth I","Richard III"],0,"Shakespeare flatters the king by portraying Banquo as noble."]];
+function $(i){return document.getElementById(i)}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var nav=$("nav");TABS.forEach(function(t,i){var b=document.createElement("button");b.textContent=t[1];b.setAttribute("role","tab");b.onclick=function(){show(t[0])};b.id="t_"+t[0];nav.appendChild(b)});
+function show(id){TABS.forEach(function(t){$(t[0]).classList.toggle("on",t[0]==id);$("t_"+t[0]).setAttribute("aria-selected",t[0]==id)});try{location.hash=id}catch(e){}}
+$("plot").innerHTML=PLOT.map(function(a,i){return"<details"+(i?"":" open")+"><summary>"+a[0]+"</summary><ul>"+a[1].map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul></details>"}).join("");
+$("chars").innerHTML="<h2>Characters</h2>"+CH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("")+"<h2>Themes and techniques</h2>"+TH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("");
+var deck=Q.slice(),ci=0,flip=false;
+function card(){var c=deck[ci];$("fc").innerHTML=flip?'<div class="a"><p><b>Speaker:</b> '+c[1]+"</p><p><b>Situation:</b> "+c[2]+"</p><p><b>Significance:</b> "+c[3]+"</p></div>":'<div class="q">&ldquo;'+c[0]+"&rdquo;</div>";$("cnt").textContent=(ci+1)+" / "+deck.length}
+$("fc").onclick=function(){flip=!flip;card()};
+$("fc").onkeydown=function(e){if(e.key=="Enter"||e.key==" "){e.preventDefault();flip=!flip;card()}};
+$("next").onclick=function(){ci=(ci+1)%deck.length;flip=false;card()};
+$("prev").onclick=function(){ci=(ci-1+deck.length)%deck.length;flip=false;card()};
+$("shuf").onclick=function(){deck=sh(Q);ci=0;flip=false;card()};
+var qs,qi,sc;
+function start(){qs=sh(MC);qi=0;sc=0;ask()}
+function ask(){var b=$("qbox");if(qi>=qs.length){b.innerHTML="<h2>Score: "+sc+" / "+qs.length+"</h2><p>"+(sc>=qs.length*.8?"Strong. Review the quotes once more.":"Revisit the plot and quote tabs, then try again.")+'</p><button class="btn" id="again">Try again</button>';$("again").onclick=start;return}
+var q=qs[qi],o=sh(q[1].map(function(t,i){return[t,i==q[2]]}));
+b.innerHTML='<p class="mut">Question '+(qi+1)+" of "+qs.length+"</p><h3>"+q[0]+"</h3>"+o.map(function(x,i){return'<button class="opt" data-i="'+i+'">'+x[0]+"</button>"}).join("")+'<div class="fb" id="fb"></div>';
+var bs=b.querySelectorAll(".opt"),done=false;
+bs.forEach(function(el,i){el.onclick=function(){if(done)return;done=true;if(o[i][1])sc++;bs.forEach(function(e,j){e.classList.add(o[j][1]?"good":(j==i?"bad":""))});$("fb").innerHTML=(o[i][1]?"Correct. ":"Not quite. ")+q[3]+'<div class="row"><button class="btn" id="nx">'+(qi+1==qs.length?"See score":"Next")+"</button></div>";$("nx").onclick=function(){qi++;ask()}}})}
+var BANK=["Macbeth","Lady Macbeth","Banquo","Duncan","Macduff","Donalbain","Lady Macduff","Angus","The Witches"];
+var MT=[["Fair is foul, and foul is fair.",8],["There's no art to find the mind's construction in the face.",3],["Out, damned spot!",1],["I must also feel it as a man.",4],["There's daggers in men's smiles.",5],["The instruments of darkness tell us truths.",2],["...like a giant's robe upon a dwarfish thief.",7],["Tomorrow, and tomorrow, and tomorrow...",0],["I have done no harm. But I remember now I am in this earthly world...",6],["Nought's had, all's spent, where our desire is got without content.",1]];
+var M2=[["\"Stars, hide your fires\" is an example of:",["Simile","Apostrophe","Foil","Foreshadowing"],1,"Macbeth addresses the stars as if they could hear him."],["What mistake does Macbeth make after killing Duncan?",["He kills Malcolm","He forgets the bell","He keeps the daggers","He wakes Banquo"],2,"Lady M returns them because he refuses to go back."],["Who brings Macbeth the news that he is Thane of Cawdor?",["Ross and Angus","Lennox and Macduff","Banquo and Fleance","Duncan and Malcolm"],0,"They arrive right after the witches vanish."],["What does the owl killing the falcon symbolize?",["Macduff's escape","Banquo's ghost","The witches' power","Macbeth killing Duncan"],3,"A lesser bird kills a nobler one: an unnatural act, like regicide."],["Which apparition warns Macbeth to beware Macduff?",["The armed head","The bloody child","The crowned child","The line of kings"],0,"First apparition (IV.i)."],["Where is Malcolm in III.vi, and why does Macduff go there?",["France, to hide","England, to raise an army","Ireland, to marry","Norway, to trade"],1,"He is with the King of England; Macduff joins him to help rescue Scotland."],["Why does Lady Macbeth faint in II.iii?",["She is genuinely ill","She sees Banquo","To draw attention away from Macbeth","She is drugged"],2,"Macbeth just revealed he killed the guards."],["Why is Banquo a foil for Macbeth?",["He is also ambitious","He hears the same prophecy but resists temptation","He is the king's son","He kills Duncan"],1,"Contrast highlights Macbeth's choices."]];
+var W=[["Explain the dramatic irony in Duncan's line \"There's no art to find the mind's construction in the face\" (I.iv).","He is lamenting that he misjudged the traitor Cawdor, yet Macbeth, whom he trusts and is about to praise, is planning to murder him. The audience knows, but Duncan doesn't."],["Why is Macbeth the only one who sees Banquo's ghost, and what does it represent?","The ghost is a projection of his guilt and paranoia. It appears at the feast and sits in his seat, which shows he cannot enjoy the throne, and his outbursts nearly reveal his crimes."],["Compare Lady Macbeth's attitude to blood in II.ii and V.i.","In II.ii she is calm and says a little water will clear them of the deed. In V.i she sleepwalks, rubbing her hands and crying out against the spot she can't wash away. Her guilt has caught up with her."]];
+var P=[["How does Macbeth change between I.iii and V.viii? Refer to at least two quotes.","Start: loyal and brave, shocked by the idea of murder (\"Why do you dress me in borrowed robes?\"). Middle: ambition and Lady M push him to kill Duncan, then he has Banquo killed and acts alone (\"Be innocent of the knowledge\"). End: tyrant, isolated, numb (\"Tomorrow, and tomorrow...\"); Angus's \"giant's robe upon a dwarfish thief\" reverses the borrowed robes image. He still dies fighting, showing a spark of courage."],["Explain how Macbeth is a tragic hero.","He is a noble, admired soldier whose fatal flaw is ambition. Prophecy and Lady M tempt him but he chooses to act. His downfall is a result of those choices, he recognizes his loss (\"I have lived long enough\"), and the audience feels pity and fear. Order returns with Malcolm."]];
+var h='<p class="mut">Mirrors the test format. Try it without notes, then check.</p><h2>Part A: Matching</h2><p class="mut">Who says it? Names may be used more than once.</p>';
+MT.forEach(function(m,i){h+='<div class="box"><p>'+(i+1)+'. &ldquo;'+m[0]+'&rdquo;</p><select id="m'+i+'"><option value="">Choose speaker</option>'+BANK.map(function(b,j){return'<option value="'+j+'">'+b+'</option>'}).join('')+'</select> <span id="r'+i+'"></span></div>'});
+h+='<button class="btn" id="mchk">Check matching</button> <b id="msc"></b><h2>Part B: Multiple choice</h2>';
+M2.forEach(function(q,i){h+='<div class="box" data-q="'+i+'"><p>'+(i+1)+'. '+q[0]+'</p>'+q[1].map(function(t,j){return'<button class="opt" data-j="'+j+'">'+t+'</button>'}).join('')+'<div class="fb"></div></div>'});
+function wr(arr,rows){return arr.map(function(q,i){return'<div class="box"><p>'+(i+1)+'. '+q[0]+'</p><textarea rows="'+rows+'" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea><details><summary>Model answer</summary><p style="padding:0 14px 10px">'+q[1]+'</p></details></div>'}).join('')}
+h+='<h2>Part C: Written answer</h2><p class="mut">2 to 4 sentences each.</p>'+wr(W,4)+'<h2>Part D: Paragraph response</h2><p class="mut">Use specific quotes and details.</p>'+wr(P,8);
+$("test").innerHTML=h;
+$("mchk").onclick=function(){var s=0;MT.forEach(function(m,i){var v=$("m"+i).value,ok=v!==""&&+v===m[1];if(ok)s++;$("r"+i).textContent=ok?"Correct":"Answer: "+BANK[m[1]]});$("msc").textContent=s+" / "+MT.length};
+document.querySelectorAll("[data-q]").forEach(function(bx){var q=M2[+bx.dataset.q],done=false,bs=bx.querySelectorAll(".opt");bs.forEach(function(b){b.onclick=function(){if(done)return;done=true;var j=+b.dataset.j;bs.forEach(function(e,k){e.classList.add(k==q[2]?"good":(k==j?"bad":""))});bx.querySelector(".fb").textContent=(j==q[2]?"Correct. ":"Not quite. ")+q[3]}})});
+start();card();
+var h=(location.hash||"").slice(1);show(TABS.some(function(t){return t[0]==h})?h:"plot");
+</script></body></html>
