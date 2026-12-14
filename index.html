@@ -110,8 +110,28 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
 #criteria{border:none;margin:14px 0;padding:0}
 #criteria label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:42px}
 #criteria input{width:20px;height:20px}
-@media(max-width:930px){nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{flex-direction:column;min-width:0;font-size:12px;gap:4px;padding:6px 0}#t_learn{grid-column:span 2;flex-direction:row}}
+@media(max-width:930px){nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{flex-direction:column;min-width:0;font-size:12px;gap:4px;padding:6px 0}}
 @media(max-width:620px){#coverage{grid-template-columns:1fr;gap:5px}#coverage div{padding:8px}#coverage span:last-child{font-size:12px}.settings button{width:100%}.settings label{min-width:124px}#learn .box{padding:14px}nav button{font-size:clamp(10px,2.9vw,12px)}}
+@media(min-width:931px){nav button{gap:4px;padding-inline:4px;font-size:13px}}
+.typebar,#durations{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#durations button{padding:5px 12px;min-height:38px}
+#durations [aria-pressed=true]{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+#metrics{margin:22px 0 14px;color:var(--mut);font:14px monospace}
+#metrics b,#seconds{color:var(--blue);font:bold 20px monospace}
+#typepad{position:relative;padding:16px 6px;border-block:1px solid var(--line)}
+#typepad:focus-within{border-color:var(--blue)}
+#keys{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:text;resize:none;font-size:16px}
+#passage{font:clamp(19px,3.3vw,27px)/1.65 monospace;color:var(--mut);max-height:4.95em;overflow:hidden;position:relative;overflow-wrap:anywhere}
+#passage span{opacity:.62}
+#passage .typed{opacity:1;color:var(--ink)}
+#passage .mistake{opacity:1;color:var(--bad);box-shadow:inset 0 -3px var(--bad)}
+#passage .cursor{box-shadow:inset 3px 0 var(--blue);opacity:1}
+#notice{text-align:center;margin-top:14px}
+#typing .row{margin-top:18px;flex-wrap:wrap}
+#recap h3{margin-top:0}
+#recap summary{font-family:Georgia,serif;font-size:18px}
+#recap p{padding:0 18px 12px;margin:0}
+@media(max-width:550px){#metrics{font-size:12px}#metrics b,#seconds{font-size:16px}.typebar{row-gap:12px}#durations{width:100%}#durations button{flex:1}}
 </style></head><body>
 <header><div class="bar">
 <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="5" width="23" height="27" rx="4" fill="#ffda77" stroke="#24304a" transform="rotate(-12 17 19)"/><rect x="10" y="5" width="22" height="27" rx="4" fill="#304fe5" stroke="#24304a"/><path d="M16 18l4 4 7-9" stroke="white" stroke-width="3"/></svg>Study<span>Desk</span></div>
@@ -166,9 +186,34 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
  </div>
  <div class="box" id="challenge" aria-live="polite"></div>
 </section>
+<section id="typing">
+ <div class="box">
+  <div class="typebar">
+   <small>Macbeth · Word sprint</small>
+   <div id="durations" role="group" aria-label="Typing mode">
+    <button data-time="0">Quote</button><button data-time="30">30s</button><button data-time="60">60s</button>
+   </div>
+  </div>
+  <div class="typebar" id="metrics">
+   <span><b id="speed">0</b> WPM</span>
+   <span><b id="precision">100%</b> accuracy</span>
+   <span id="seconds"></span>
+  </div>
+  <div id="typepad">
+   <div id="passage"></div>
+   <textarea id="keys" aria-label="Type the words above" aria-describedby="passage" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+  </div>
+  <p class="mut" id="notice" role="status"></p>
+  <div class="row">
+   <button id="retry">↻ Retry</button>
+   <button class="btn" id="fresh">New text →</button>
+  </div>
+ </div>
+ <div id="recap"></div>
+</section>
 </main>
 <script>
-var TABS=[["learn","Learn"],["quotes","Flashcards"],["plot","Plot by act"],["chars","Characters"],["quiz","Quiz"],["blocks","Blocks"],["test","Practice test"]];
+var TABS=[["learn","Learn"],["quotes","Flashcards"],["plot","Plot by act"],["chars","Characters"],["quiz","Quiz"],["typing","Typing"],["blocks","Blocks"],["test","Practice test"]];
 var PLOT=[
 ["Act I: Prophecy and temptation",["Witches plan to meet Macbeth after the battle (i).","Macbeth kills the rebel Macdonwald; Cawdor is captured. Duncan orders Cawdor's execution and names Macbeth the new Thane of Cawdor (ii).","Witches tell Macbeth he'll be Cawdor and king, and tell Banquo his children will be kings. Ross and Angus confirm the Cawdor title (iii).","Duncan names Malcolm Prince of Cumberland (heir) and plans to stay at Inverness (iv).","Lady Macbeth reads the letter, fears Macbeth is too kind, and calls on spirits to \"unsex\" her (v).","Duncan arrives at Inverness; Lady M plays the perfect hostess (vi).","Macbeth lists reasons not to kill Duncan; Lady M attacks his manhood, plans to drug the guards and frame them (vii)."]],
 ["Act II: The murder",["Dark night. Macbeth sees the dagger, hears the bell and goes to kill Duncan (i).","Lady M is startled by the owl. Macbeth returns shaken, still holding the daggers; she returns them. He hears \"Sleep no more\" and says the sea couldn't wash his hands clean (ii).","Porter scene (hell-gate humour). Macduff finds the body. Macbeth kills the guards. Lady M faints. Malcolm and Donalbain flee (iii).","Unnatural events (dark day, horses eat each other, owl kills falcon). Malcolm and Donalbain are blamed; Macbeth to be crowned; Macduff stays home (iv)."]],
@@ -236,6 +281,7 @@ var MC=[
 function $(i){return document.getElementById(i)}
 function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 const icons={
+ typing:"M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8",
  learn:"M2 8l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 8v8",
  blocks:"M3 3h7v7H3z M3 14h7v7H3z M14 14h7v7h-7z",
  quotes:"M3 7h15v13H3z M6 4h15v13",
@@ -245,7 +291,7 @@ const icons={
  test:"M8 5H4v17h16V5h-4M8 2h8v5H8zM8 12h8m-8 5h6"
 };
 var nav=$("nav");TABS.forEach(function(t,i){var b=document.createElement("button");b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[t[0]]+'"/></svg>'+t[1];b.setAttribute("role","tab");b.onclick=function(){show(t[0])};b.id="t_"+t[0];nav.appendChild(b)});
-function show(id){if(id==="learn")learn.refresh();TABS.forEach(function(t){$(t[0]).classList.toggle("on",t[0]==id);$("t_"+t[0]).setAttribute("aria-selected",t[0]==id)});if(location.hash!="#"+id)history.pushState(null,"","#"+id);
+function show(id){if(id==="typing"&&matchMedia("(pointer:fine)").matches)requestAnimationFrame(()=>$("keys").focus({preventScroll:true}));else $("keys").blur();if(id==="learn")learn.refresh();TABS.forEach(function(t){$(t[0]).classList.toggle("on",t[0]==id);$("t_"+t[0]).setAttribute("aria-selected",t[0]==id)});if(location.hash!="#"+id)history.pushState(null,"","#"+id);
 window.scrollTo(0,0);}
 $("plot").innerHTML=PLOT.map(function(a,i){return"<details"+(i?"":" open")+"><summary>"+a[0]+"</summary><ul>"+a[1].map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul></details>"}).join("");
 $("chars").innerHTML="<h2>Characters</h2>"+CH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("")+"<h2>Themes and techniques</h2>"+TH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("");
@@ -584,6 +630,152 @@ const learn = (()=>{
  render();
  return {flag,refresh(){if(!state.round)dashboard()}};
 })();
+
+function initTyping(){
+ const input=$("keys"), passage=$("passage"), controls=$("durations");
+ const clean=text=>text.toLowerCase().replace(/-/g," ").replace(/[^a-z ]/g,"").replace(/ +/g," ").trim();
+ let duration=0, lines=[], target, typed, attempts, hits, correct, elapsed, started, timer, finished;
+ function appendLine(card){
+   if(target)target+=" ";
+   lines.push({card,start:target.length});
+   target+=clean(card[0]);
+ }
+ function reset(reuse=false){
+   clearInterval(timer);
+   started=null;
+   finished=false;
+   elapsed=attempts=hits=correct=0;
+   typed=input.value="";
+   input.disabled=false;
+   if(!reuse){
+     const previous=lines[0]?.card;
+     lines=[];
+     target="";
+     const deck=sh(Q);
+     if(deck[0]===previous)deck.push(deck.shift());
+     (duration?deck:deck.slice(0,1)).forEach(appendLine);
+   }
+   for(const b of controls.children)b.setAttribute("aria-pressed",Number(b.dataset.time)===duration);
+   $("recap").replaceChildren();
+   $("notice").textContent="Type to start · Letters and spaces only";
+   passage.replaceChildren();
+   draw();
+   stats();
+ }
+ function draw(previous=""){
+   const fragment=document.createDocumentFragment();
+   for(let i=passage.children.length;i<target.length;i++){
+     const span=document.createElement("span");
+     span.textContent=target[i];
+     fragment.append(span);
+   }
+   passage.append(fragment);
+   correct=0;
+   for(let i=0;i<Math.min(target.length,Math.max(previous.length,typed.length)+1);i++){
+     const span=passage.children[i];
+     if(i<typed.length){
+       const hit=typed[i]===target[i];
+       span.className=hit?"typed":"mistake";
+       if(hit)correct++;
+     }else span.className=i===typed.length?"cursor":"";
+   }
+   follow();
+ }
+ function follow(){
+   const cursor=passage.children[typed.length];
+   if(cursor)passage.scrollTop=Math.max(0,cursor.offsetTop-parseFloat(getComputedStyle(passage).lineHeight));
+ }
+ function stats(){
+   const ms=duration?Math.min(elapsed,duration*1000):elapsed;
+   $("seconds").textContent=(duration?Math.ceil(duration-ms/1000):Math.floor(ms/1000))+"s";
+   $("speed").textContent=Math.round(Math.max(0,correct-1)*12000/Math.max(500,ms));
+   $("precision").textContent=(attempts?Math.round(hits*100/attempts):100)+"%";
+ }
+ function tick(){
+   if(started===null)return;
+   const now=performance.now();
+   elapsed+=now-started;
+   started=now;
+   stats();
+   if(duration&&elapsed>=duration*1000)finish();
+ }
+ function pause(){
+   tick();
+   clearInterval(timer);
+   started=null;
+   if(!finished&&attempts)$("notice").textContent="Paused · Keep typing to resume";
+ }
+ function finish(){
+   finished=true;
+   clearInterval(timer);
+   started=null;
+   input.disabled=true;
+   passage.querySelector(".cursor")?.classList.remove("cursor");
+   stats();
+   $("notice").textContent="Complete · "+correct+" correct characters · "+(attempts-hits)+" errors including corrections";
+   const heading=document.createElement("h3");
+   heading.textContent="Who said each line and why?";
+   $("recap").append(heading);
+   for(const {card,start} of lines){
+     if(start>=typed.length)break;
+     const [line,name,scene,meaning]=card;
+     const detail=document.createElement("details"), summary=document.createElement("summary");
+     summary.textContent="“"+line+"”";
+     detail.append(summary);
+     for(const text of [name+" · "+scene,meaning]){
+       const p=document.createElement("p");
+       p.textContent=text;
+       detail.append(p);
+     }
+     $("recap").append(detail);
+   }
+ }
+ input.onpaste=input.ondrop=e=>e.preventDefault();
+ input.onkeydown=e=>{
+   if(e.key==="Escape"){e.preventDefault();reset(true)}
+   if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","Enter"].includes(e.key))e.preventDefault();
+ };
+ input.onbeforeinput=()=>input.setSelectionRange(typed.length,typed.length);
+ input.oninput=e=>{
+   if(e.isComposing||finished)return;
+   tick();
+   if(finished)return;
+   const next=input.value.toLowerCase().replace(/[^a-z ]/g,"").slice(0,target.length);
+   input.value=next;
+   if(next===typed)return;
+   if(started===null){
+     started=performance.now();
+     timer=setInterval(tick,100);
+     $("notice").textContent="Backspace to correct · Esc to retry";
+   }
+   let shared=0;
+   while(shared<next.length&&typed[shared]===next[shared])shared++;
+   for(let i=shared;i<next.length;i++){
+     attempts++;
+     if(next[i]===target[i])hits++;
+   }
+   const previous=typed;
+   typed=next;
+   if(duration&&target.length-typed.length<150)sh(Q).forEach(appendLine);
+   draw(previous);
+   stats();
+   if(!duration&&typed.length===target.length)finish();
+ };
+ input.onblur=pause;
+ input.onfocus=follow;
+ window.addEventListener("blur",pause);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+ window.addEventListener("resize",follow);
+ for(const b of controls.children)b.onclick=()=>{
+   duration=Number(b.dataset.time);
+   reset();
+   input.focus();
+ };
+ $("retry").onclick=()=>{reset(true);input.focus()};
+ $("fresh").onclick=()=>{reset();input.focus()};
+ reset();
+}
+initTyping();
 
 route();
 document.addEventListener("keydown",event=>{
