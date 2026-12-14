@@ -174,6 +174,12 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
 .coach .feedback{background:var(--tint);border-radius:12px;padding:16px;margin-top:10px}
 .coach ul{padding-left:20px;margin:8px 0}
 .coach .mut{font:13px/1.5 system-ui}
+.reviewActions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+#qbox details p{padding:0 16px 12px;margin:0}
+#recap details button{margin:0 16px 16px}
+.feedback .covered{color:var(--ok)}
+.feedback .revisit,#recap .revisit{font-weight:650}
+.coach .feedback .mut{margin-top:12px}
 </style></head><body>
 <header><div class="bar">
 <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="5" width="23" height="27" rx="4" fill="#ffda77" stroke="#24304a" transform="rotate(-12 17 19)"/><rect x="10" y="5" width="22" height="27" rx="4" fill="#304fe5" stroke="#24304a"/><path d="M16 18l4 4 7-9" stroke="white" stroke-width="3"/></svg>Study<span>Desk</span></div>
@@ -356,13 +362,40 @@ function markAnswers(buttons, selected, correct){
    else if(index===selected)button.classList.add("bad");
  });
 }
-var qs,qi,sc;
-function start(){qs=sh(MC);qi=0;sc=0;ask()}
-function ask(){var b=$("qbox");if(qi>=qs.length){b.innerHTML="<h2>Score: "+sc+" / "+qs.length+"</h2><p>"+(sc>=qs.length*.8?"Strong. Review the quotes once more.":"Revisit the plot and quote tabs, then try again.")+'</p><button class="btn" id="again">Try again</button>';$("again").onclick=start;return}
+var qs,qi,sc,answers;
+function start(pool=MC){qs=sh(pool);qi=0;sc=0;answers=[];ask()}
+function summaryQuiz(box){
+ const missed=answers.filter(a=>!a.right);
+ box.innerHTML='<h2>Score: '+sc+' / '+qs.length+'</h2><p class="mut">'+(missed.length?'Review the missed questions first, then try them without hints.':'All correct. Try explaining each answer from memory.')+'</p><div class="reviewActions"><button id="again">Full quiz</button></div>';
+ $("again").onclick=()=>start();
+ if(missed.length){
+   const retry=document.createElement("button");
+   retry.className="btn";
+   retry.textContent="Retry missed ("+missed.length+")";
+   retry.onclick=()=>start(missed.map(a=>a.q));
+   $("again").before(retry);
+ }
+ for(const {q,choice,right} of [...missed,...answers.filter(a=>a.right)]){
+   const detail=document.createElement("details");
+   detail.open=!right;
+   const title=document.createElement("summary");
+   title.textContent=(right?"✓ ":"✕ ")+q[0];
+   detail.append(title);
+   for(const text of [right?"":"You chose "+choice,"Answer · "+q[1][q[2]],q[3]]){
+     if(!text)continue;
+     const p=document.createElement("p");
+     p.textContent=text;
+     detail.append(p);
+   }
+   box.append(detail);
+ }
+ box.scrollIntoView({block:"start"});
+}
+function ask(){var b=$("qbox");if(qi>=qs.length)return summaryQuiz(b);
 var q=qs[qi],o=sh(q[1].map(function(t,i){return[t,i==q[2]]}));
 b.innerHTML='<p class="mut">Question '+(qi+1)+" of "+qs.length+"</p><h3>"+q[0]+"</h3>"+o.map(function(x,i){return'<button class="opt" data-i="'+i+'">'+x[0]+"</button>"}).join("")+'<div role="status" class="fb" id="fb"></div>';
 var bs=b.querySelectorAll(".opt"),done=false;
-bs.forEach(function(el,i){el.onclick=function(){if(done)return;done=true;if(o[i][1])sc++;else learn.flag(q[0]);markAnswers(bs,i,o.findIndex(x=>x[1]));$("fb").innerHTML=(o[i][1]?"Correct. ":"Not quite. ")+q[3]+'<div class="row"><button class="btn" id="nx">'+(qi+1==qs.length?"See score":"Next")+"</button></div>";$("nx").onclick=function(){qi++;ask()}}})}
+bs.forEach(function(el,i){el.onclick=function(){if(done)return;done=true;answers.push({q,choice:o[i][0],right:o[i][1]});if(o[i][1])sc++;else learn.flag(q[0]);markAnswers(bs,i,o.findIndex(x=>x[1]));$("fb").innerHTML=(o[i][1]?"Correct. ":"Not quite. ")+q[3]+'<div class="row"><button class="btn" id="nx">'+(qi+1==qs.length?"See score":"Next")+"</button></div>";$("nx").onclick=function(){qi++;ask()}}})}
 var BANK=["Macbeth","Lady Macbeth","Banquo","Duncan","Macduff","Donalbain","Lady Macduff","Angus","The Witches"];
 var MT=[["Fair is foul, and foul is fair.",8],["There's no art to find the mind's construction in the face.",3],["Out, damned spot!",1],["I must also feel it as a man.",4],["There's daggers in men's smiles.",5],["The instruments of darkness tell us truths.",2],["...like a giant's robe upon a dwarfish thief.",7],["Tomorrow, and tomorrow, and tomorrow...",0],["I have done no harm. But I remember now I am in this earthly world...",6],["Nought's had, all's spent, where our desire is got without content.",1]];
 var M2=[["\"Stars, hide your fires\" is an example of:",["Simile","Apostrophe","Foil","Foreshadowing"],1,"Macbeth addresses the stars as if they could hear him."],["What mistake does Macbeth make after killing Duncan?",["He kills Malcolm","He forgets the bell","He keeps the daggers","He wakes Banquo"],2,"Lady M returns them because he refuses to go back."],["Who brings Macbeth the news that he is Thane of Cawdor?",["Ross and Angus","Lennox and Macduff","Banquo and Fleance","Duncan and Malcolm"],0,"They arrive right after the witches vanish."],["What does the owl killing the falcon symbolize?",["Macduff's escape","Banquo's ghost","The witches' power","Macbeth killing Duncan"],3,"A lesser bird kills a nobler one: an unnatural act, like regicide."],["Which apparition warns Macbeth to beware Macduff?",["The armed head","The bloody child","The crowned child","The line of kings"],0,"First apparition (IV.i)."],["Where is Malcolm in III.vi, and why does Macduff go there?",["France, to hide","England, to raise an army","Ireland, to marry","Norway, to trade"],1,"He is with the King of England; Macduff joins him to help rescue Scotland."],["What is one possible strategic reason for Lady Macbeth’s faint in II.iii?",["She is genuinely ill","She sees Banquo","To draw attention away from Macbeth","She is drugged"],2,"Macbeth has just revealed he killed the guards. She may also be genuinely overwhelmed."],["Why is Banquo a foil for Macbeth?",["He is also ambitious","He hears the same prophecy but resists temptation","He is the king's son","He kills Duncan"],1,"Contrast highlights Macbeth's choices."]];
@@ -487,31 +520,60 @@ const coach=(()=>{
    "Compare Macbeth’s role in the opening battle with his role in the last one."
  ];
  references.forEach(([question],i)=>prompts.set(question,probes[i]));
+ // Each row pairs two review targets with language that suggests the student addressed them.
+ const criteria=[
+  ["Duncan’s misplaced trust",/cawdor|trust|misjudg|deceiv|betray/,"What the audience knows",/audience|viewer|we know|dramatic irony|reader/],
+  ["Guilt or fear",/guilt|paranoi|fear|remorse|conscience/,"The public consequences",/seat|chair|guests|feast|banquet|outburst|expos/],
+  ["Early confidence",/water|calm|easy|easily|clear us/,"Later distress",/sleepwalk|spot|rubb|imaginary|cannot wash|can't wash/],
+  ["Early loyalty or hesitation",/brave|loyal|honou?r|hesita|borrowed|soldier/,"Later isolation or tyranny",/tyran|isolat|numb|alone|ruthless|tomorrow/],
+  ["An admirable quality",/noble|brave|loyal|courage|respect|admired/,"A choice that leads to ruin",/ambiti|choice|choos|chose|flaw|downfall/],
+  ["Weather and victory",/weather|storm|rain|battle|victor/,"Echo of the witches",/witch|paradox|fair is foul|echo|revers/],
+  ["A welcoming appearance",/welcome|air|pleasant|safe|host|hospital/,"The concealed plan",/kill|death|murder|plot|deceiv/],
+  ["Macbeth’s own motives",/ambiti|host|duty|kinsman|desire/,"Lady Macbeth’s persuasion",/courage|manhood|coward|guards|masculin/],
+  ["A signal to act",/signal|cue|time to|summon|invites/,"Death imagery",/funeral|death|knell|doom/],
+  ["Why the brothers flee",/safe|danger|threat|fear|protect/,"How suspicion falls on them",/blame|guilt|suspi|accus|hired/],
+  ["Contrasting views of blood",/ocean|neptune|water|sea/,"The later reversal",/spot|sleepwalk|rub|stain/],
+  ["Suspicion of foul play",/foul|suspect|murder|cheat|kill/,"Hope for his family",/children|descendant|heir|sons|lineage/],
+  ["Banquo’s place at dinner",/seat|place|chair|invitation|attend/,"What the ghost reveals",/guilt|conscience|fear|public|expos/],
+  ["Who controls the plan",/control|plan|innocent|knowledge|secret/,"What happens at dinner",/ghost|banquet|guests|feast/],
+  ["Apparent safety",/safe|birth|woman|wood|invincib/,"Banquo’s descendants",/heir|dynasty|line|children|descendant|kings/],
+  ["Lady Macduff’s perspective",/abandon|left|fled|betray|protect/,"Ross’s view of the danger",/politic|danger|wise|risk|mission/],
+  ["Grief and courage",/feel|grief|emotion|mourn/,"The appeal to heaven",/heaven|apostrophe|star|prayer/],
+  ["Macbeth’s surprise",/borrow|cawdor|unfamiliar|surpris/,"Angus’s criticism",/angus|thief|giant|unfit|dwarf/],
+  ["Confidence in the prophecy",/woman|prophecy|confiden|invincib/,"The exception Macduff reveals",/birth|womb|surg|caesar|cesar|ripped|c.section/],
+  ["Reversal of roles",/rebel|macdonwald|reversal|traitor|head/,"Restoration of order",/malcolm|order|coronation|exile/]
+ ];
  function feedback(question,answer,draft,paragraph){
    const quote=Q.find(q=>question.startsWith("“"+q[0]+"”"));
+   const normalized=draft.toLowerCase().replaceAll("’","'");
    const words=terms(draft);
-   const ideas=answer.split(/(?<=[.!?])\s+|\n+/).filter(s=>terms(s).size>=2);
-   const ranked=ideas.map(text=>({text,score:compare(words,terms(text))})).sort((a,b)=>b.score-a.score);
-   const matches=ranked.filter(x=>x.score>=.22);
-   const notes=[];
+   const checks=[];
+   function check(label,found){checks.push({label,found})}
    if(quote){
-     const speaker=quote[1].replace(/^The /,"");
-     const cleaned=draft.toLowerCase().replace(/lady mac(?:beth|duff)/g,m=>m.replace(" ","_"));
-     const named=cleaned.split(/[^a-z_]+/).includes(speaker.toLowerCase().replace(" ","_"))||
-       (speaker==="Witches"&&/weird sisters/i.test(draft));
-     notes.push(named?"I found the expected speaker’s name. Check that you attribute the line to them.":"Check the speaker. Start by naming who says the line.");
-     if(compare(words,terms(quote[2]))<.15)notes.push("Set the scene. What just happened, and who is listening?");
-     if(compare(words,terms(quote[3]))<.18)notes.push("Choose one word from the quotation and explain what it reveals about a theme or character.");
-   }else if(!matches.length){
-     notes.push("I found little overlap with the sample explanation. Start with a direct claim in your own words.");
+     const name=quote[1].toLowerCase().replace(/^the /,"").replace(" ","_");
+     const names=normalized.replace(/lady mac(beth|duff)/g,"lady_mac$1").split(/[^a-z_]+/);
+     check("Expected speaker named",names.includes(name)||(name==="witches"&&/weird sisters/.test(normalized)));
+     const context=terms(quote[2]),meaning=terms(quote[3]);
+     for(const t of terms(quote[0]))words.delete(t);
+     check("Situation or scene",compare(words,context)>.14);
+     check("Significance of the line",compare(words,meaning)>.17);
    }else{
-     notes.push("Closest idea in the sample answer — “"+matches[0].text+"”");
+     const rule=criteria[references.findIndex(([q])=>q===question)];
+     if(rule)for(let i=0;i<4;i+=2)check(rule[i],rule[i+1].test(normalized));
    }
-   if(!quote && (matches.length<ideas.length||words.size<8))notes.push(prompts.get(question)||"Explain how a specific moment supports your claim.");
-   if(paragraph&&!/["“‘][^"”’\n]{3,}["”’]/.test(draft))notes.push("Try weaving a short quotation into your claim. Explain how its wording supports your interpretation.");
-   if(paragraph&&draft.split(/[.!?]+/).filter(s=>s.trim()).length<3)notes.push("Develop the paragraph with a second detail and connect it to your main point.");
-   if(notes.length===1&&matches.length)notes.push("Check your reasoning. Which phrase in the text best supports your interpretation, and why?");
-   return notes;
+   const reasoning=/\b(because|since|reveals?|shows?|implies|suggests?|therefore|illustrates?|symbolizes?|whereas|while|so|yet|unlike|reflects?|contrasts?|demonstrates?|highlights?|means?)\b/.test(normalized);
+   check("Explanation linking evidence to the claim",reasoning);
+   const quotations=draft.match(/["“‘][^"”’\n]{3,}["”’]/g)||[];
+   if(paragraph)check("Quoted evidence",quotations.length>0);
+   const missing=checks.filter(c=>!c.found);
+   let tip=prompts.get(question);
+   if(quote)tip=!checks[0].found?"Name the speaker before explaining the line.":!checks[1].found?
+     "What event just happened? Explain why the speaker says this here.":"Pick a word from the line. How does it change what we understand about the character or theme?";
+   if(!missing.length)tip="Test your argument against another reading. Which detail makes your interpretation more convincing?";
+   else if(missing[0].label.startsWith("Explanation"))tip="After your evidence, finish this sentence in your own words — “This matters because…”";
+   else if(missing[0].label==="Quoted evidence")tip="Weave a short phrase from the play into your claim and explain one word in it.";
+   if(question===P[0][0]&&quotations.length<2)tip="Compare two short quotations, one early and one late. Explain what changes between them.";
+   return {checks,tip};
  }
  // Never send drafts to a service. Offer a second pass only with an installed browser model.
  async function nativeReview(panel,question,answer,draft){
@@ -554,10 +616,13 @@ const coach=(()=>{
      }
      const panel=document.createElement("div");
      panel.className="feedback";
-     panel.innerHTML="<strong>Local feedback</strong><ul></ul><div class='mut'>This checker compares ideas locally and can miss mistakes. Check the meaning against the sample.</div>";
-     for(const note of feedback(question,answer,draft,paragraph)){
+     const {checks,tip}=feedback(question,answer,draft,paragraph);
+     panel.innerHTML="<strong>Review your draft</strong><ul></ul><b>Next revision</b><p></p><div class='mut'>These are wording clues. The checker can miss paraphrases or overlook incorrect claims.</div>";
+     panel.querySelector("p").textContent=tip;
+     for(const {label,found} of checks){
        const item=document.createElement("li");
-       item.textContent=note;
+       item.textContent=(found?"Mentioned · ":"Check · ")+label;
+       item.className=found?"covered":"revisit";
        panel.querySelector("ul").append(item);
      }
      status.replaceChildren(panel);
@@ -589,8 +654,49 @@ $(prefix+"mchk").onclick=function(){var s=0;MT.forEach(function(m,i){var v=$(pre
    const card=Q.find(([line])=>line.toLowerCase().includes(excerpt));
    if(card)learn.flag(card[0]);
  }
- $(prefix+"r"+i).textContent=ok?"Correct":"Answer: "+BANK[m[1]]});$(prefix+"msc").textContent=s+" / "+MT.length};
-panel.querySelectorAll("[data-q]").forEach(function(bx){var q=M2[+bx.dataset.q],done=false,bs=bx.querySelectorAll(".opt");bs.forEach(function(b){b.onclick=function(){if(done)return;done=true;var j=+b.dataset.j;if(j!==q[2])learn.flag(q[0]);markAnswers(bs,j,q[2]);bx.querySelector(".fb").textContent=(j==q[2]?"Correct. ":"Not quite. ")+q[3]}})});
+ const result=$(prefix+"r"+i);
+ result.textContent=ok?"Correct":v===""?"Unanswered":"You chose "+BANK[v]+". Speaker · "+BANK[m[1]];
+ $(prefix+"m"+i).onchange=()=>{result.textContent="";$(prefix+"msc").textContent="Check matching again"}});$(prefix+"msc").textContent=s+" / "+MT.length};
+const group=panel.querySelectorAll("[data-q]");
+const total=document.createElement("div");
+total.className="reviewActions";
+group[group.length-1].after(total);
+function updateScore(){
+ const answered=[...group].filter(box=>box.dataset.result);
+ const missed=answered.filter(box=>box.dataset.result==="miss");
+ total.textContent=(answered.length-missed.length)+" correct · "+missed.length+" missed · "+(group.length-answered.length)+" left";
+ if(missed.length){
+   const retry=document.createElement("button");
+   retry.textContent="Retry missed";
+   retry.onclick=()=>{
+     for(const box of missed){
+       delete box.dataset.result;
+       box.querySelector(".fb").textContent="";
+       for(const b of box.querySelectorAll(".opt")){
+         b.disabled=false;
+         b.classList.remove("bad","good");
+       }
+     }
+     updateScore();
+     missed[0].scrollIntoView({block:"center"});
+   };
+   total.append(retry);
+ }
+}
+group.forEach(box=>{
+ const q=M2[+box.dataset.q], buttons=box.querySelectorAll(".opt");
+ buttons.forEach((button,j)=>button.onclick=()=>{
+   if(box.dataset.result)return;
+   const right=j===q[2];
+   box.dataset.result=right?"hit":"miss";
+   if(!right)learn.flag(q[0]);
+   markAnswers(buttons,j,q[2]);
+   box.querySelector(".fb").textContent=(right?"Correct. ":"You chose “"+q[1][j]+"”. Answer · "+q[1][q[2]]+". ")+q[3];
+   updateScore();
+ });
+});
+updateScore();
+
 }
 const practiceSets=[null,...reviews];
 practiceSets.forEach((review,index)=>{
@@ -825,6 +931,7 @@ function initTyping(){
    for(const name of ["autocomplete","autocapitalize","autocorrect"])field.setAttribute(name,"off");
    $("keys").replaceWith(field);
  }
+ let slips=new Set();
  let events=[], words=[], rendered=0, lastWord=0, idle;
  const input=$("keys"), passage=$("passage"), controls=$("durations");
  const clean=text=>text.toLowerCase().replace(/-/g," ").replace(/[^a-z ]/g,"").replace(/ +/g," ").trim();
@@ -854,6 +961,7 @@ function initTyping(){
    clearInterval(timer);
    started=null;
    finished=false;
+   slips.clear();
    events=[];
    $("result").hidden=true;
    $("typepad").hidden=$("metrics").hidden=false;
@@ -1069,11 +1177,32 @@ function initTyping(){
      const detail=document.createElement("details"), summary=document.createElement("summary");
      summary.textContent="“"+line+"”";
      detail.append(summary);
+     const end=start+clean(line).length;
+     const trouble=[...slips].map(i=>words[i]).filter(w=>w.start>=start&&w.start<end);
+     if(trouble.length){
+       detail.open=true;
+       const note=document.createElement("p");
+       note.className="revisit";
+       note.textContent="Practice these words · "+[...new Set(trouble.map(w=>w.text))].join(", ");
+       detail.append(note);
+     }
      for(const text of [name+" · "+scene,meaning]){
        const p=document.createElement("p");
        p.textContent=text;
        detail.append(p);
      }
+     const replay=document.createElement("button");
+     replay.textContent="Type this quote again";
+     replay.onclick=()=>{
+       duration=0;
+       lines=[];
+       target="";
+       appendLine(card);
+       reset(true);
+       input.focus();
+       $("typepad").scrollIntoView({block:"center"});
+     };
+     detail.append(replay);
      $("recap").append(detail);
    }
  }
@@ -1109,6 +1238,7 @@ function initTyping(){
      input.value=typed;
      if(!duration&&index>=words.length){
        if(typed.split(" ").at(-1).length<words.at(-1).text.length){
+         slips.add(lastWord);
          attempts++;
          events.push({time:elapsed,correct,keys:1,errors:1});
        }
@@ -1135,10 +1265,10 @@ function initTyping(){
      attempts++;
      const expected=words[wi].text;
      if(key===" "){
-       if(col===expected.length)hits++;
+       if(col===expected.length)hits++;else slips.add(wi);
        wi++;
        col=0;
-     }else if(key===expected[col++])hits++;
+     }else if(key===expected[col++])hits++;else slips.add(wi);
    }
    const previous=typed;
    typed=next;
