@@ -835,19 +835,16 @@ function initTyping(){
    target+=clean(card[0]);
  }
  const caret=$("caret"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
- let frame=0, lastFrame=0, caretX=0, caretY=null, goalX=0;
+ const glideMs=150;
+ let frame=0, glideStart=0, fromX=0, caretX=0, caretY=null, goalX=0;
  function paintCaret(){
    caret.style.transform="translate3d("+caretX+"px,"+caretY+"px,0)";
  }
  function glide(now){
-   // Decay the distance using elapsed time so rapid typing retargets one continuous motion.
-   const dt=Math.max(0,now-lastFrame);
-   lastFrame=now;
-   caretX+=(goalX-caretX)*(1-Math.exp(-dt/32));
-   if(Math.abs(goalX-caretX)<0.18||reduced.matches){
-     caretX=goalX;
-     frame=0;
-   }else frame=requestAnimationFrame(glide);
+   const t=reduced.matches?1:Math.max(0,Math.min(1,(now-glideStart)/glideMs));
+   const eased=t<0.5 ? (2*t)**1.25/2 : 1-(2-2*t)**1.25/2;
+   caretX=fromX+(goalX-fromX)*eased;
+   frame=t<1?requestAnimationFrame(glide):0;
    paintCaret();
  }
  function reset(reuse=false){
@@ -937,20 +934,23 @@ function initTyping(){
    const letter=node.children[column]||node.lastElementChild;
    const origin=passage.getBoundingClientRect();
    const glyph=letter.getBoundingClientRect();
-   goalX=(column===node.childElementCount?glyph.right:glyph.left)-origin.left;
+   const nextX=(column===node.childElementCount?glyph.right:glyph.left)-origin.left;
    const row=node.getBoundingClientRect();
    const y=row.top-origin.top;
    const shift=Math.min(Math.max(0,y-row.height),Math.max(0,origin.height-$("typeWindow").clientHeight));
    // Keep line breaks and word deletion from dragging the caret over unrelated text.
-   if(caretY===null||Math.abs(caretY-y)>1||Math.abs(goalX-caretX)>glyph.width*4||reduced.matches){
+   if(caretY===null||Math.abs(caretY-y)>1||Math.abs(nextX-goalX)>glyph.width*4||reduced.matches){
      cancelAnimationFrame(frame);
      frame=0;
-     caretX=goalX;
+     caretX=goalX=nextX;
      caretY=y;
      paintCaret();
-   }else if(!frame&&goalX!==caretX){
-     lastFrame=performance.now();
-     frame=requestAnimationFrame(glide);
+   }else if(Math.abs(nextX-goalX)>0.01){
+     // Retarget from the displayed position without queuing animations during bursts.
+     fromX=caretX;
+     goalX=nextX;
+     glideStart=performance.now();
+     if(!frame)frame=requestAnimationFrame(glide);
    }
    $("typeTrack").style.transform="translateY("+(-shift)+"px)";
  }
