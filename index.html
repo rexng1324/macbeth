@@ -132,6 +132,35 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
 #recap summary{font-family:Georgia,serif;font-size:18px}
 #recap p{padding:0 18px 12px;margin:0}
 @media(max-width:550px){#metrics{font-size:12px}#metrics b,#seconds{font-size:16px}.typebar{row-gap:12px}#durations{width:100%}#durations button{flex:1}}
+#typing [hidden]{display:none}
+#keys{padding:0;border:0;resize:none}
+#passage{max-height:6.6em}
+#passage [data-break]{white-space:pre}
+#passage [data-break]::after{content:"\A";white-space:pre}
+#passage [data-first]{border-left:4px solid var(--blue);padding-left:.45em}
+.report,.breakdown,.totals,#readout{display:flex;gap:18px;align-items:center}
+.report,.breakdown{margin:24px 0;color:var(--mut);font:15px monospace}
+.totals{flex-direction:column;align-items:start}
+.totals strong{display:block;color:var(--blue);font:700 clamp(34px,4vw,49px)/1.1 monospace;letter-spacing:-.06em}
+.chart{flex:1;position:relative;width:100%;min-width:0}
+.chart svg{display:block;width:100%;height:auto;stroke:none}
+.gridlines path{stroke:var(--line);stroke-width:1}
+.gridlines text{fill:var(--mut);font:14px monospace}
+#scrub{position:absolute;inset:0 4% 18% 6%;width:90%;height:82%;cursor:crosshair;opacity:0;margin:0}
+.chart:focus-within{outline:2px solid var(--blue)}
+#readout{justify-content:center;flex-wrap:wrap;font-size:13px;gap:10px}
+#readout b{color:var(--blue)}
+#readout span:last-child{color:var(--bad)}
+.breakdown{justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+.breakdown b{display:block;color:var(--ink);font-size:22px;margin-top:6px}
+@media(max-width:640px){
+.report{flex-direction:column;align-items:stretch}
+.totals{flex-direction:row;justify-content:space-around}
+.breakdown{font-size:12px;gap:10px}
+.breakdown b{font-size:17px}
+.gridlines text{font-size:18px}
+#readout{font-size:11px;gap:6px}
+}
 </style></head><body>
 <header><div class="bar">
 <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="5" width="23" height="27" rx="4" fill="#ffda77" stroke="#24304a" transform="rotate(-12 17 19)"/><rect x="10" y="5" width="22" height="27" rx="4" fill="#304fe5" stroke="#24304a"/><path d="M16 18l4 4 7-9" stroke="white" stroke-width="3"/></svg>Study<span>Desk</span></div>
@@ -199,9 +228,10 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
    <span><b id="precision">100%</b> accuracy</span>
    <span id="seconds"></span>
   </div>
-  <div id="typepad">
+  <div id="result" hidden></div>
+  <div id="typepad" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">
    <div id="passage"></div>
-   <textarea id="keys" aria-label="Type the words above" aria-describedby="passage" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+   <div id="keys" tabindex="0" role="group" aria-label="Type the words above" aria-describedby="passage" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false"></div>
   </div>
   <p class="mut" id="notice" role="status"></p>
   <div class="row">
@@ -632,6 +662,14 @@ const learn = (()=>{
 })();
 
 function initTyping(){
+ const touch=matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints>0;
+ if(touch){
+   const field=document.createElement("input");
+   for(const a of $("keys").attributes)if(a.name!=="role")field.setAttribute(a.name,a.value);
+   for(const name of ["autocomplete","autocapitalize","autocorrect"])field.setAttribute(name,"off");
+   $("keys").replaceWith(field);
+ }
+ let events=[];
  const input=$("keys"), passage=$("passage"), controls=$("durations");
  const clean=text=>text.toLowerCase().replace(/-/g," ").replace(/[^a-z ]/g,"").replace(/ +/g," ").trim();
  let duration=0, lines=[], target, typed, attempts, hits, correct, elapsed, started, timer, finished;
@@ -644,6 +682,9 @@ function initTyping(){
    clearInterval(timer);
    started=null;
    finished=false;
+   events=[];
+   $("result").hidden=true;
+   $("typepad").hidden=$("metrics").hidden=false;
    elapsed=attempts=hits=correct=0;
    typed=input.value="";
    input.disabled=false;
@@ -657,7 +698,7 @@ function initTyping(){
    }
    for(const b of controls.children)b.setAttribute("aria-pressed",Number(b.dataset.time)===duration);
    $("recap").replaceChildren();
-   $("notice").textContent="Type to start · Letters and spaces only";
+   $("notice").textContent=duration?"One space between quotes · Each blue bar starts a quote":"Type to start · Letters and spaces only";
    passage.replaceChildren();
    draw();
    stats();
@@ -666,6 +707,8 @@ function initTyping(){
    const fragment=document.createDocumentFragment();
    for(let i=passage.children.length;i<target.length;i++){
      const span=document.createElement("span");
+     if(lines.some(line=>line.start===i))span.dataset.first="";
+     if(lines.some(line=>line.start===i+1))span.dataset.break="";
      span.textContent=target[i];
      fragment.append(span);
    }
@@ -688,7 +731,7 @@ function initTyping(){
  function stats(){
    const ms=duration?Math.min(elapsed,duration*1000):elapsed;
    $("seconds").textContent=(duration?Math.ceil(duration-ms/1000):Math.floor(ms/1000))+"s";
-   $("speed").textContent=Math.round(Math.max(0,correct-1)*12000/Math.max(500,ms));
+   $("speed").textContent=Math.round(correct*12000/Math.max(500,ms));
    $("precision").textContent=(attempts?Math.round(hits*100/attempts):100)+"%";
  }
  function tick(){
@@ -705,14 +748,92 @@ function initTyping(){
    started=null;
    if(!finished&&attempts)$("notice").textContent="Paused · Keep typing to resume";
  }
+ function results(){
+   const ms=duration?duration*1000:Math.max(1,elapsed);
+   const count=Math.min(120,Math.max(1,Math.ceil(ms/1000)));
+   const samples=[];
+   let pos=0, last={correct:0}, previous=0;
+   // Bucket by active time, so background tabs and breaks add no empty seconds.
+   for(let i=1;i<=count;i++){
+     const end=ms*i/count;
+     let raw=0, errors=0;
+     while(pos<events.length && events[pos].time<=end){
+       last=events[pos++];
+       raw+=last.keys;
+       errors+=last.errors;
+     }
+     samples.push({end,errors,raw:Math.round(raw*12000/Math.max(500,end-previous)),
+       wpm:Math.round(last.correct*12000/Math.max(500,end))});
+     previous=end;
+   }
+   const top=Math.max(40,Math.ceil(Math.max(...samples.map(s=>Math.max(s.wpm,s.raw)))/40)*40);
+   const width=540, height=156;
+   const x=i=>36+(i+1)*width/count;
+   const y=v=>12+height*(1-v/top);
+   const path=k=>"M36 168 "+samples.map((s,i)=>"L"+x(i)+" "+y(s[k])).join(" ");
+   let grid="";
+   for(let n=0;n<=4;n++){
+     const v=n*top/4;
+     grid+='<path d="M36 '+y(v)+'h540"/><text x="30" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+   }
+   const step=Math.max(1,Math.ceil(count/6));
+   let marks="";
+   samples.forEach((s,i)=>{
+     if((count-1-i)%step===0)grid+='<text x="'+x(i)+'" y="189" text-anchor="middle">'+(s.end/1000).toFixed(count<10?1:0)+'s</text>';
+     if(s.errors)marks+='<path stroke="var(--bad)" stroke-width="3" d="M'+(x(i)-4)+' 158l8 8m0 -8l-8 8"/>';
+   });
+   const panel=$("result");
+   panel.hidden=false;
+   panel.innerHTML=`
+    <div class="report">
+     <div class="totals"><div>wpm<strong>${$("speed").textContent}</strong></div>
+      <div>accuracy<strong>${$("precision").textContent}</strong></div></div>
+     <div class="chart">
+      <svg viewBox="0 0 600 198" role="img" aria-label="Typing speed by active second with error markers">
+       <g class="gridlines">${grid}</g>
+       <path d="${path("raw")}" stroke="var(--mut)" opacity=".45" stroke-width="2"/>
+       <path d="${path("wpm")} L576 168H36Z" stroke="none" fill="var(--blue)" opacity=".08"/>
+       <path d="${path("wpm")}" stroke="var(--blue)" stroke-width="3"/>
+       ${marks}
+       <line id="tracker" y1="12" y2="168" stroke="var(--mut)" stroke-dasharray="3 4"/>
+      </svg>
+      <input id="scrub" aria-label="Inspect typing speed by time" type="range" min="1" max="${count}" value="${count}">
+      <output id="readout"></output>
+     </div>
+    </div>
+    <div class="breakdown">
+     <div>mode<b>${duration?duration+"s":"quote"}</b></div>
+     <div>raw wpm<b>${Math.round(attempts*12000/Math.max(500,ms))}</b></div>
+     <div>correct<b>${correct}</b></div>
+     <div>errors<b>${attempts-hits}</b></div>
+     <div>time<b>${(ms/1000).toFixed(1)}s</b></div>
+    </div>`;
+   const scrub=$("scrub");
+   function inspect(){
+     const i=Number(scrub.value)-1, s=samples[i];
+     for(const attr of ["x1","x2"])$("tracker").setAttribute(attr,x(i));
+     $("readout").innerHTML=`<span>${(s.end/1000).toFixed(1)}s</span><b>${s.wpm} wpm</b><span>${s.raw} raw</span><span>× ${s.errors} errors</span>`;
+   }
+   scrub.oninput=inspect;
+   scrub.onpointermove=scrub.onpointerdown=e=>{
+     const rect=scrub.getBoundingClientRect();
+     scrub.value=Math.round((e.clientX-rect.left)/rect.width*count);
+     inspect();
+   };
+   inspect();
+ }
  function finish(){
    finished=true;
    clearInterval(timer);
    started=null;
    input.disabled=true;
+   $("typepad").hidden=$("metrics").hidden=true;
+   results();
+   $("fresh").focus({preventScroll:true});
+   $("result").scrollIntoView({block:"nearest"});
    passage.querySelector(".cursor")?.classList.remove("cursor");
    stats();
-   $("notice").textContent="Complete · "+correct+" correct characters · "+(attempts-hits)+" errors including corrections";
+   $("notice").textContent="Explore the graph for split times · Errors include corrected keys";
    const heading=document.createElement("h3");
    heading.textContent="Who said each line and why?";
    $("recap").append(heading);
@@ -732,10 +853,19 @@ function initTyping(){
  }
  input.onpaste=input.ondrop=e=>e.preventDefault();
  input.onkeydown=e=>{
-   if(e.key==="Escape"){e.preventDefault();reset(true)}
+   if(e.key==="Escape"){e.preventDefault();reset(true);return}
+   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+   if(!touch && (e.key==="Backspace"||/^[a-z ]$/i.test(e.key))){
+     e.preventDefault();
+     input.value=e.key==="Backspace"?typed.slice(0,-1):typed+e.key;
+     input.oninput(e);
+   }
    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","Enter"].includes(e.key))e.preventDefault();
  };
- input.onbeforeinput=()=>input.setSelectionRange(typed.length,typed.length);
+ if(touch)input.onbeforeinput=e=>{
+   if(e.inputType==="insertReplacementText")e.preventDefault();
+   input.setSelectionRange(typed.length,typed.length);
+ };
  input.oninput=e=>{
    if(e.isComposing||finished)return;
    tick();
@@ -748,6 +878,7 @@ function initTyping(){
      timer=setInterval(tick,100);
      $("notice").textContent="Backspace to correct · Esc to retry";
    }
+   const priorErrors=attempts-hits;
    let shared=0;
    while(shared<next.length&&typed[shared]===next[shared])shared++;
    for(let i=shared;i<next.length;i++){
@@ -758,6 +889,7 @@ function initTyping(){
    typed=next;
    if(duration&&target.length-typed.length<150)sh(Q).forEach(appendLine);
    draw(previous);
+   events.push({time:elapsed,correct,keys:next.length-shared,errors:attempts-hits-priorErrors});
    stats();
    if(!duration&&typed.length===target.length)finish();
  };
