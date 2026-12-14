@@ -88,6 +88,30 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
  main:has(#blocks.on) .intro{display:none}
  main:has(#blocks.on) nav{margin-top:10px}
 }
+#sets{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+#sets button{padding:6px}
+#sets [aria-pressed=true]{color:white;background:#304fe5}
+#test textarea{display:block;resize:vertical}
+#test h2{font-size:1.25rem}
+@media(max-width:680px){#sets{grid-template-columns:repeat(3,1fr)}}
+#learn [hidden]{display:none}
+#learn h2{margin:6px 0 14px;font-size:clamp(21px,3vw,27px);line-height:1.3;outline:none}
+#learn .notes{padding:0 18px 16px}
+#learn a{color:var(--blue)}
+#coverage{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+#coverage div{display:grid;grid-template-columns:1fr auto;gap:4px;padding:14px;background:var(--bg);border-radius:10px;font-size:14px}
+#coverage progress,#coverage span:last-child{grid-column:1/-1;width:100%}
+#coverage span:last-child{font-size:13px;color:var(--mut)}
+.settings{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0 4px}
+.settings label{flex:1;font-weight:600;font-size:14px}
+.settings select{display:block;margin-top:4px;width:100%}
+#draft{width:100%;padding:12px;border-radius:10px;background:var(--bg);color:inherit;font:inherit;border:1px solid var(--line);margin:14px 0;resize:vertical}
+#model{white-space:pre-line;background:var(--tint);padding:14px;border-radius:8px}
+#criteria{border:none;margin:14px 0;padding:0}
+#criteria label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:42px}
+#criteria input{width:20px;height:20px}
+@media(max-width:930px){nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{flex-direction:column;min-width:0;font-size:12px;gap:4px;padding:6px 0}#t_learn{grid-column:span 2;flex-direction:row}}
+@media(max-width:620px){#coverage{grid-template-columns:1fr;gap:5px}#coverage div{padding:8px}#coverage span:last-child{font-size:12px}.settings button{width:100%}.settings label{min-width:124px}#learn .box{padding:14px}nav button{font-size:clamp(10px,2.9vw,12px)}}
 </style></head><body>
 <header><div class="bar">
 <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="5" width="23" height="27" rx="4" fill="#ffda77" stroke="#24304a" transform="rotate(-12 17 19)"/><rect x="10" y="5" width="22" height="27" rx="4" fill="#304fe5" stroke="#24304a"/><path d="M16 18l4 4 7-9" stroke="white" stroke-width="3"/></svg>Study<span>Desk</span></div>
@@ -104,6 +128,15 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
 <div><small>English 11 · Test prep</small><h1>Macbeth</h1><p class="sub">William Shakespeare · <span id="stats"></span></p></div></div>
 <nav role="tablist" id="nav"></nav>
 
+<section id="learn">
+<div id="session"></div>
+<p id="storageNote" hidden>Storage unavailable. Progress will last until you reload.</p>
+<details><summary>How reviews work</summary>
+<div class="notes">Study without notes, then check your answer. Mark a point only if you could explain it before revealing the model. Other well-supported interpretations count.
+<p>Misses return after intervening prompts or in a later round. A full recall starts with a roughly 12-hour review interval. After 30 minutes, another attempt can train a local model that adjusts timing across formats. Delayed recall counts prompts you remembered fully after that gap. These estimates are starting points, not test grades.</p>
+<p>This browser saves ratings and round position. Draft text stays on the page until you move on or reload.</p>
+<a href="https://www.learningscientists.org/blog/2016/6/23-1">Retrieval practice</a> · <a href="https://aclanthology.org/P16-1174/">Trainable spaced repetition</a>
+</div></details></section>
 <section id="plot"></section>
 
 <section id="chars"></section>
@@ -115,7 +148,13 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
 <p id="hint">Name the speaker, describe the situation and explain why the line matters.</p>
 </section>
 
-<section id="test"></section>
+<section id="test">
+ <div class="box">
+  <small>English 11 · Practice test</small>
+  <div id="sets" aria-label="Choose a practice set" role="group"></div>
+  <p class="mut">Switch sets without losing your answers. Reloading clears them.</p>
+ </div>
+</section>
 <section id="quiz">
 <div id="qbox"></div>
 </section>
@@ -129,7 +168,7 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
 </section>
 </main>
 <script>
-var TABS=[["quotes","Flashcards"],["plot","Plot by act"],["chars","Characters"],["quiz","Quiz"],["blocks","Blocks"],["test","Practice test"]];
+var TABS=[["learn","Learn"],["quotes","Flashcards"],["plot","Plot by act"],["chars","Characters"],["quiz","Quiz"],["blocks","Blocks"],["test","Practice test"]];
 var PLOT=[
 ["Act I: Prophecy and temptation",["Witches plan to meet Macbeth after the battle (i).","Macbeth kills the rebel Macdonwald; Cawdor is captured. Duncan orders Cawdor's execution and names Macbeth the new Thane of Cawdor (ii).","Witches tell Macbeth he'll be Cawdor and king, and tell Banquo his children will be kings. Ross and Angus confirm the Cawdor title (iii).","Duncan names Malcolm Prince of Cumberland (heir) and plans to stay at Inverness (iv).","Lady Macbeth reads the letter, fears Macbeth is too kind, and calls on spirits to \"unsex\" her (v).","Duncan arrives at Inverness; Lady M plays the perfect hostess (vi).","Macbeth lists reasons not to kill Duncan; Lady M attacks his manhood, plans to drug the guards and frame them (vii)."]],
 ["Act II: The murder",["Dark night. Macbeth sees the dagger, hears the bell and goes to kill Duncan (i).","Lady M is startled by the owl. Macbeth returns shaken, still holding the daggers; she returns them. He hears \"Sleep no more\" and says the sea couldn't wash his hands clean (ii).","Porter scene (hell-gate humour). Macduff finds the body. Macbeth kills the guards. Lady M faints. Malcolm and Donalbain flee (iii).","Unnatural events (dark day, horses eat each other, owl kills falcon). Malcolm and Donalbain are blamed; Macbeth to be crowned; Macduff stays home (iv)."]],
@@ -181,10 +220,10 @@ var MC=[
 ["Who does Macbeth kill in the opening battle?",["Macdonwald","Cawdor","Siward","Banquo"],0,"He kills the rebel Macdonwald; Cawdor is executed by Duncan's order."],
 ["What is the first prophecy that comes true?",["Macbeth is Thane of Cawdor","Macbeth is king","Banquo's sons are kings","Fleance dies"],0,"Ross and Angus announce his new title right after the witches vanish."],
 ["Where does Duncan die?",["Inverness","Dunsinane","Forres","England"],0,"Macbeth's castle at Inverness."],
-["Which scene is NOT by Shakespeare?",["III.v","II.iii","IV.i","V.i"],0,"III.v (song and dance added later) is skipped."],
+["What does Macbeth mean by a ‘fruitless crown’?",["His heirs will not rule","His people are starving","He will lose the battle","He has refused the throne"],0,"He fears his crimes have secured the succession for Banquo’s descendants."],
 ["What is the role of the Porter's scene?",["Comic relief and hell imagery","To reveal the murderer","To start the battle","To announce the coronation"],0,"It lightens tension and frames Inverness as hell's gate."],
 ["What does the dagger soliloquy show?",["Guilt and a conflicted conscience","Lady M's plan","The witches' power","Macbeth's loyalty"],0,"It's a hallucination, a 'dagger of the mind'."],
-["Why does Macbeth see Banquo's ghost only himself?",["It represents his guilt","The ghost is real","Lady M can see it too","The guests are drunk"],0,"The ghost symbolizes his guilt and paranoia."],
+["What might Banquo’s ghost symbolize for Macbeth?",["It represents his guilt","The ghost is real","Lady M can see it too","The guests are drunk"],0,"The ghost symbolizes his guilt and paranoia."],
 ["How does Fleance's escape matter?",["Keeps Banquo's prophecy alive","Ends the witches' power","Makes Macbeth safe","Starts the war"],0,"Banquo's line will still produce kings."],
 ["Who is Macbeth's foil?",["Banquo","Duncan","Siward","Lennox"],0,"Banquo hears the same prophecies but stays loyal."],
 ["Which prophecy does Macduff fulfill?",["None of woman born (C-section)","Birnam Wood moves","Banquo's kings","Macbeth becomes Cawdor"],0,"He was 'untimely ripped' from his mother's womb."],
@@ -193,10 +232,11 @@ var MC=[
 ["Why is Lady M's sleepwalking in prose?",["Shows her mind has broken down","She is a commoner","Shakespeare ran out of time","It's the witches' style"],0,"Prose signals loss of control and order."],
 ["What does 'I must also feel it as a man' contrast?",["Lady M's 'be a man' insults","Banquo's loyalty","The witches' prophecies","Duncan's trust"],0,"Macduff shows manhood includes feeling."],
 ["Which line shows dramatic irony?",["Duncan: 'no art to find the mind's construction in the face'","Witches: 'Fair is foul'","Macbeth: 'Out, out'","Banquo: 'Good sir'"],0,"He says it just before trusting Macbeth."],
-["Who is Banquo's descendant, connected to the play?",["King James I","Henry VIII","Elizabeth I","Richard III"],0,"Shakespeare flatters the king by portraying Banquo as noble."]];
+["Which monarch was traditionally said to descend from Banquo?",["King James I","Henry VIII","Elizabeth I","Richard III"],0,"Shakespeare flatters the king by portraying Banquo as noble."]];
 function $(i){return document.getElementById(i)}
 function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 const icons={
+ learn:"M2 8l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 8v8",
  blocks:"M3 3h7v7H3z M3 14h7v7H3z M14 14h7v7h-7z",
  quotes:"M3 7h15v13H3z M6 4h15v13",
  plot:"M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
@@ -205,7 +245,7 @@ const icons={
  test:"M8 5H4v17h16V5h-4M8 2h8v5H8zM8 12h8m-8 5h6"
 };
 var nav=$("nav");TABS.forEach(function(t,i){var b=document.createElement("button");b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[t[0]]+'"/></svg>'+t[1];b.setAttribute("role","tab");b.onclick=function(){show(t[0])};b.id="t_"+t[0];nav.appendChild(b)});
-function show(id){TABS.forEach(function(t){$(t[0]).classList.toggle("on",t[0]==id);$("t_"+t[0]).setAttribute("aria-selected",t[0]==id)});if(location.hash!="#"+id)history.pushState(null,"","#"+id);
+function show(id){if(id==="learn")learn.refresh();TABS.forEach(function(t){$(t[0]).classList.toggle("on",t[0]==id);$("t_"+t[0]).setAttribute("aria-selected",t[0]==id)});if(location.hash!="#"+id)history.pushState(null,"","#"+id);
 window.scrollTo(0,0);}
 $("plot").innerHTML=PLOT.map(function(a,i){return"<details"+(i?"":" open")+"><summary>"+a[0]+"</summary><ul>"+a[1].map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul></details>"}).join("");
 $("chars").innerHTML="<h2>Characters</h2>"+CH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("")+"<h2>Themes and techniques</h2>"+TH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("");
@@ -233,30 +273,318 @@ function ask(){var b=$("qbox");if(qi>=qs.length){b.innerHTML="<h2>Score: "+sc+" 
 var q=qs[qi],o=sh(q[1].map(function(t,i){return[t,i==q[2]]}));
 b.innerHTML='<p class="mut">Question '+(qi+1)+" of "+qs.length+"</p><h3>"+q[0]+"</h3>"+o.map(function(x,i){return'<button class="opt" data-i="'+i+'">'+x[0]+"</button>"}).join("")+'<div role="status" class="fb" id="fb"></div>';
 var bs=b.querySelectorAll(".opt"),done=false;
-bs.forEach(function(el,i){el.onclick=function(){if(done)return;done=true;if(o[i][1])sc++;markAnswers(bs,i,o.findIndex(x=>x[1]));$("fb").innerHTML=(o[i][1]?"Correct. ":"Not quite. ")+q[3]+'<div class="row"><button class="btn" id="nx">'+(qi+1==qs.length?"See score":"Next")+"</button></div>";$("nx").onclick=function(){qi++;ask()}}})}
+bs.forEach(function(el,i){el.onclick=function(){if(done)return;done=true;if(o[i][1])sc++;else learn.flag(q[0]);markAnswers(bs,i,o.findIndex(x=>x[1]));$("fb").innerHTML=(o[i][1]?"Correct. ":"Not quite. ")+q[3]+'<div class="row"><button class="btn" id="nx">'+(qi+1==qs.length?"See score":"Next")+"</button></div>";$("nx").onclick=function(){qi++;ask()}}})}
 var BANK=["Macbeth","Lady Macbeth","Banquo","Duncan","Macduff","Donalbain","Lady Macduff","Angus","The Witches"];
 var MT=[["Fair is foul, and foul is fair.",8],["There's no art to find the mind's construction in the face.",3],["Out, damned spot!",1],["I must also feel it as a man.",4],["There's daggers in men's smiles.",5],["The instruments of darkness tell us truths.",2],["...like a giant's robe upon a dwarfish thief.",7],["Tomorrow, and tomorrow, and tomorrow...",0],["I have done no harm. But I remember now I am in this earthly world...",6],["Nought's had, all's spent, where our desire is got without content.",1]];
-var M2=[["\"Stars, hide your fires\" is an example of:",["Simile","Apostrophe","Foil","Foreshadowing"],1,"Macbeth addresses the stars as if they could hear him."],["What mistake does Macbeth make after killing Duncan?",["He kills Malcolm","He forgets the bell","He keeps the daggers","He wakes Banquo"],2,"Lady M returns them because he refuses to go back."],["Who brings Macbeth the news that he is Thane of Cawdor?",["Ross and Angus","Lennox and Macduff","Banquo and Fleance","Duncan and Malcolm"],0,"They arrive right after the witches vanish."],["What does the owl killing the falcon symbolize?",["Macduff's escape","Banquo's ghost","The witches' power","Macbeth killing Duncan"],3,"A lesser bird kills a nobler one: an unnatural act, like regicide."],["Which apparition warns Macbeth to beware Macduff?",["The armed head","The bloody child","The crowned child","The line of kings"],0,"First apparition (IV.i)."],["Where is Malcolm in III.vi, and why does Macduff go there?",["France, to hide","England, to raise an army","Ireland, to marry","Norway, to trade"],1,"He is with the King of England; Macduff joins him to help rescue Scotland."],["Why does Lady Macbeth faint in II.iii?",["She is genuinely ill","She sees Banquo","To draw attention away from Macbeth","She is drugged"],2,"Macbeth just revealed he killed the guards."],["Why is Banquo a foil for Macbeth?",["He is also ambitious","He hears the same prophecy but resists temptation","He is the king's son","He kills Duncan"],1,"Contrast highlights Macbeth's choices."]];
+var M2=[["\"Stars, hide your fires\" is an example of:",["Simile","Apostrophe","Foil","Foreshadowing"],1,"Macbeth addresses the stars as if they could hear him."],["What mistake does Macbeth make after killing Duncan?",["He kills Malcolm","He forgets the bell","He keeps the daggers","He wakes Banquo"],2,"Lady M returns them because he refuses to go back."],["Who brings Macbeth the news that he is Thane of Cawdor?",["Ross and Angus","Lennox and Macduff","Banquo and Fleance","Duncan and Malcolm"],0,"They arrive right after the witches vanish."],["What does the owl killing the falcon symbolize?",["Macduff's escape","Banquo's ghost","The witches' power","Macbeth killing Duncan"],3,"A lesser bird kills a nobler one: an unnatural act, like regicide."],["Which apparition warns Macbeth to beware Macduff?",["The armed head","The bloody child","The crowned child","The line of kings"],0,"First apparition (IV.i)."],["Where is Malcolm in III.vi, and why does Macduff go there?",["France, to hide","England, to raise an army","Ireland, to marry","Norway, to trade"],1,"He is with the King of England; Macduff joins him to help rescue Scotland."],["What is one possible strategic reason for Lady Macbeth’s faint in II.iii?",["She is genuinely ill","She sees Banquo","To draw attention away from Macbeth","She is drugged"],2,"Macbeth has just revealed he killed the guards. She may also be genuinely overwhelmed."],["Why is Banquo a foil for Macbeth?",["He is also ambitious","He hears the same prophecy but resists temptation","He is the king's son","He kills Duncan"],1,"Contrast highlights Macbeth's choices."]];
 var W=[["Explain the dramatic irony in Duncan's line \"There's no art to find the mind's construction in the face\" (I.iv).","He is lamenting that he misjudged the traitor Cawdor, yet Macbeth, whom he trusts and is about to praise, is planning to murder him. The audience knows, but Duncan doesn't."],["Why is Macbeth the only one who sees Banquo's ghost, and what does it represent?","The ghost is a projection of his guilt and paranoia. It appears at the feast and sits in his seat, which shows he cannot enjoy the throne, and his outbursts nearly reveal his crimes."],["Compare Lady Macbeth's attitude to blood in II.ii and V.i.","In II.ii she is calm and says a little water will clear them of the deed. In V.i she sleepwalks, rubbing her hands and crying out against the spot she can't wash away. Her guilt has caught up with her."]];
 var P=[["How does Macbeth change between I.iii and V.viii? Refer to at least two quotes.","Start: loyal and brave, shocked by the idea of murder (\"Why do you dress me in borrowed robes?\"). Middle: ambition and Lady M push him to kill Duncan, then he has Banquo killed and acts alone (\"Be innocent of the knowledge\"). End: tyrant, isolated, numb (\"Tomorrow, and tomorrow...\"); Angus's \"giant's robe upon a dwarfish thief\" reverses the borrowed robes image. He still dies fighting, showing a spark of courage."],["Explain how Macbeth is a tragic hero.","He is a noble, admired soldier whose fatal flaw is ambition. Prophecy and Lady M tempt him but he chooses to act. His downfall is a result of those choices, he recognizes his loss (\"I have lived long enough\"), and the audience feels pity and fear. Order returns with Malcolm."]];
-var h='<p class="mut">Mirrors the test format. Try it without notes, then check.</p><h2>Part A: Matching</h2><p class="mut">Who says it? Names may be used more than once.</p>';
-MT.forEach(function(m,i){h+='<div class="box"><p>'+(i+1)+'. &ldquo;'+m[0]+'&rdquo;</p><select id="m'+i+'"><option value="">Choose speaker</option>'+BANK.map(function(b,j){return'<option value="'+j+'">'+b+'</option>'}).join('')+'</select> <span id="r'+i+'"></span></div>'});
-h+='<button class="btn" id="mchk">Check matching</button> <b id="msc"></b><h2>Part B: Multiple choice</h2>';
+const reviews = [
+ {
+  act:"I", topic:"Ambition and appearances",
+  choices:[
+   ["What does Duncan order after the battle in I.ii?",["Make Malcolm king","Execute Cawdor and give Macbeth his title","Arrest Banquo","Send Ross to England"],1,"Duncan rewards Macbeth for loyalty with the title of a traitor. The transfer foreshadows another betrayal."],
+   ["Why does Malcolm’s new title trouble Macbeth in I.iv?",["Malcolm can now arrest him","It cancels his title of Cawdor","It names an heir between him and the crown","Malcolm will command his army"],2,"Macbeth calls the Prince of Cumberland a step he must fall down on or overleap."]
+  ],
+  written:[
+   ["How does Macbeth’s first line echo the witches? Give a literal and a possible symbolic reading.","The day is foul in weather and fair in victory. By reversing the terms of the witches’ paradox, Macbeth unknowingly echoes their speech. His apparent good fortune will also carry danger."],
+   ["Why is Duncan’s praise of the castle in I.vi dramatically ironic? How does his hostess reinforce the irony?","Duncan reads the sweet air as a sign of safety. We have already heard Lady Macbeth plan his death. Her elaborate welcome performs the innocent appearance she urged Macbeth to adopt."]
+  ],
+  paragraph:["Why does Macbeth reverse his decision in I.vii? Weigh his own motives against Lady Macbeth’s influence.","Macbeth’s hesitation shows that he understands the wrong he is choosing. As Duncan’s subject, relative and host, he owes him protection. He also knows that Duncan has ruled well. His image of ‘vaulting ambition’ admits that his desire for power could carry him into a fall. Lady Macbeth makes refusal feel like a threat to his identity by questioning his courage. Her plan to blame the guards then answers his fear of failure. When he resolves to hide his intentions behind a ‘false face,’ he takes responsibility for carrying out a desire he already had."]
+ },
+ {
+  act:"II", topic:"Guilt and disorder",
+  choices:[
+   ["What are the extinguished ‘candles’ in Banquo’s description of heaven?",["Torches in the courtyard","The guards’ lamps","The witches’ fires","Stars"],3,"The darkness recalls Macbeth’s earlier appeal for the stars to hide their fires."],
+   ["Which event most directly mirrors the overthrow of Duncan in II.iv?",["An owl kills a falcon","The Porter sleeps late","Malcolm leaves Scotland","Macduff returns to Fife"],0,"A lower-flying bird kills a powerful bird above it, reversing the expected order just as a subject kills his king."]
+  ],
+  written:[
+   ["What does the bell mean to Macbeth and to Duncan in II.i? Identify the effect of ‘knell.’","Lady Macbeth’s signal tells Macbeth it is time to act. He imagines the same sound as Duncan’s funeral bell. Calling it a knell makes the death sound certain even while Macbeth can still turn back."],
+   ["Why do the princes separate, and how is their decision used against them?","Malcolm heads to England and Donalbain to Ireland because they suspect danger behind friendly faces. Separating reduces the chance that both will be killed. Their flight then makes it easy to suggest that they hired the guards."]
+  ],
+  paragraph:["Compare the couple’s responses to blood in II.ii with Lady Macbeth’s later sleepwalking.","Macbeth imagines that his hand could turn an ocean red. The scale of this hyperbole suggests that he already sees guilt as something he cannot wash away. Lady Macbeth insists that ‘a little water clears us of this deed,’ treating the problem as visible evidence. In V.i she rubs her hands and commands an imagined spot to disappear. The gesture repeats the practical solution she once offered, but now there is no physical stain to remove. Her failure gives Macbeth’s earlier image a bitter force."]
+ },
+ {
+  act:"III", topic:"Insecurity and tyranny",
+  choices:[
+   ["Why does Macbeth ask about Banquo’s ride and Fleance in III.i?",["To plan a hunt","To invite Fleance to court","To arrange an attack away from the palace","To learn where Malcolm is hiding"],2,"The questions sound sociable while giving Macbeth the details he needs to target both father and son."],
+   ["Lennox seems to accept the official stories while making them sound absurd. Which device is at work?",["Apostrophe","Verbal irony","Simile","Soliloquy"],1,"His exaggerated agreement in III.vi lets him express suspicion indirectly in a dangerous political climate."]
+  ],
+  written:[
+   ["How can Banquo suspect Macbeth and still take hope from the witches?","The speed of Macbeth’s rise makes Banquo suspect foul play. Yet the fulfilment of Macbeth’s predictions also makes the promise about Banquo’s descendants seem credible. Suspicion and hope coexist in his soliloquy."],
+   ["Why is Banquo’s place at the feast significant? Give one interpretation of the ghost.","Macbeth publicly wished Banquo would attend after secretly arranging his death. The ghost fulfils that invitation by occupying Macbeth’s place. Its visibility to Macbeth alone can suggest that private guilt is disrupting his public role."]
+  ],
+  paragraph:["How has power shifted between the Macbeths since Act I? Use the plan against Banquo and the banquet.","Lady Macbeth once supplied the details of Duncan’s murder, but her husband now controls what she knows. ‘Be innocent of the knowledge’ sounds affectionate while shutting her out of his plan against Banquo. At the banquet she tries her old tactic of questioning his manhood. This time she cannot manage his response to the ghost and must dismiss the guests. Macbeth can arrange violence independently, yet he cannot control how its consequences appear in public. Their political rise has weakened their partnership."]
+ },
+ {
+  act:"IV", topic:"Prophecy and loyalty",
+  choices:[
+   ["Which rhythm gives ‘Double, double toil and trouble’ its chant-like sound?",["Iambic pentameter","Free verse","Iambic trimeter","Trochaic tetrameter"],3,"Four strong–weak beats give the chant a pounding rhythm distinct from the usual blank verse."],
+   ["Why does Malcolm claim to have terrible vices in IV.iii?",["To test Macduff’s loyalty to Scotland","To justify supporting Macbeth","To persuade Ross to return","To confess to Duncan’s murder"],0,"Macduff despairs for Scotland when Malcolm seems unfit to rule. His response persuades Malcolm that he genuinely cares for the country."]
+  ],
+  written:[
+   ["How does the procession of kings qualify the reassurance Macbeth takes from the apparitions?","Macbeth treats the predictions about birth and Birnam Wood as guarantees of personal safety. The line of kings linked to Banquo shows that even a long reign cannot secure a dynasty for Macbeth."],
+   ["How does Ross complicate Lady Macduff’s judgment of her husband?","Lady Macduff sees flight as an abandonment of the people Macduff should protect. Ross suggests that Macduff understands dangers she cannot see. Both views matter because his political mission leaves his household exposed."]
+  ],
+  paragraph:["Compare Macduff’s idea of manhood with Lady Macbeth’s. What does his appeal to heaven add?","Lady Macbeth treats willingness to kill Duncan as proof of courage. When Malcolm urges Macduff to dispute his loss like a man, Macduff insists he must ‘also feel it as a man.’ The word ‘also’ allows grief and action to coexist. He remembers his children and blames himself for leaving them exposed. His appeal to ‘gentle heavens’ asks for a direct encounter with Macbeth, whereas Macbeth once asked the stars to conceal his desires. Macduff can speak his purpose openly because he sees it as a duty to the dead."]
+ },
+ {
+  act:"V", topic:"Downfall and restoration",
+  choices:[
+   ["Who tells Macbeth that the queen has died?",["The Doctor","Seyton","Angus","Young Siward"],1,"Seyton’s brief report in V.v prompts Macbeth’s reflection on time and death."],
+   ["Why does Siward ask whether his son’s wounds were on the front of his body?",["To identify the victor","To question Ross’s honesty","To learn whether his son faced his opponent","To find out whether his son survived"],2,"Siward takes comfort in evidence that his son died facing danger. Compare this public code of honour with Macduff’s expression of grief."]
+  ],
+  written:[
+   ["Compare the ‘borrowed robes’ in I.iii with the ‘giant’s robe’ in V.ii. Who judges the fit each time?","Macbeth initially questions an unfamiliar title because he believes Cawdor is alive. Later Angus imagines a thief too small for a giant’s robe. The image has shifted from Macbeth’s surprise to a public judgment of his fitness to rule."],
+   ["Why does Macbeth face Young Siward confidently but hesitate before Macduff?","Young Siward seems covered by the promise that nobody born of woman can harm Macbeth. Macduff reveals that he was delivered surgically before term. Macbeth finally recognizes how the wording encouraged a false sense of safety."]
+  ],
+  paragraph:["How does the ending bring the opening battle full circle? Explain what makes Macbeth a tragic hero.","At first Scotland celebrates Macbeth for defeating a rebel. By the end it celebrates Macduff for defeating Macbeth himself. The reversal is tragic because the courage that once protected Scotland survives even after ambition has turned Macbeth against it. He recognizes the witches’ deception but still refuses surrender. Macduff’s return with the tyrant’s head recalls the fate of Macdonwald. Malcolm then invites the exiles home and calls the thanes to his coronation, giving Scotland a path back to lawful rule."]
+ }
+];
+MC.push(...reviews.flatMap(review=>review.choices));
+
+
+function renderSet(panel,prefix,MT,M2,W,P){
+let h='<h2>Part A · Identify the speaker</h2><p class="mut">Names may be used more than once.</p>';
+MT.forEach(function(m,i){h+='<div class="box"><p>'+(i+1)+'. &ldquo;'+m[0]+'&rdquo;</p><select aria-label="Speaker for quote '+(i+1)+'" id="'+prefix+'m'+i+'"><option value="">Choose speaker</option>'+BANK.map(function(b,j){return'<option value="'+j+'">'+b+'</option>'}).join('')+'</select> <span id="'+prefix+'r'+i+'"></span></div>'});
+h+='<button class="btn" id="'+prefix+'mchk">Check matching</button> <b role="status" id="'+prefix+'msc"></b><h2>Part B: Multiple choice</h2>';
 M2.forEach(function(q,i){h+='<div class="box" data-q="'+i+'"><p>'+(i+1)+'. '+q[0]+'</p>'+q[1].map(function(t,j){return'<button class="opt" data-j="'+j+'">'+t+'</button>'}).join('')+'<div role="status" class="fb"></div></div>'});
-function wr(arr,rows){return arr.map(function(q,i){return'<div class="box"><p>'+(i+1)+'. '+q[0]+'</p><textarea rows="'+rows+'" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea><details><summary>Model answer</summary><p style="padding:0 14px 10px">'+q[1]+'</p></details></div>'}).join('')}
+function wr(arr,rows){return arr.map(function(q,i){return'<div class="box"><p>'+(i+1)+'. '+q[0]+'</p><textarea aria-label="'+(rows===4?"Written answer ":"Paragraph ")+(i+1)+'" rows="'+rows+'" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea><details><summary>Model answer</summary><p style="padding:0 14px 10px">'+q[1]+'</p></details></div>'}).join('')}
 h+='<h2>Part C: Written answer</h2><p class="mut">2 to 4 sentences each.</p>'+wr(W,4)+'<h2>Part D: Paragraph response</h2><p class="mut">Use specific quotes and details.</p>'+wr(P,8);
-$("test").innerHTML=h;
-$("mchk").onclick=function(){var s=0;MT.forEach(function(m,i){var v=$("m"+i).value,ok=v!==""&&+v===m[1];if(ok)s++;$("r"+i).textContent=ok?"Correct":"Answer: "+BANK[m[1]]});$("msc").textContent=s+" / "+MT.length};
-document.querySelectorAll("[data-q]").forEach(function(bx){var q=M2[+bx.dataset.q],done=false,bs=bx.querySelectorAll(".opt");bs.forEach(function(b){b.onclick=function(){if(done)return;done=true;var j=+b.dataset.j;markAnswers(bs,j,q[2]);bx.querySelector(".fb").textContent=(j==q[2]?"Correct. ":"Not quite. ")+q[3]}})});
+panel.innerHTML=h;
+$(prefix+"mchk").onclick=function(){var s=0;MT.forEach(function(m,i){var v=$(prefix+"m"+i).value,ok=v!==""&&+v===m[1];if(ok)s++;
+ if(v!==""&&!ok){
+   const excerpt=m[0].toLowerCase().replace(/^[.]+|[.]+$/g,"");
+   const card=Q.find(([line])=>line.toLowerCase().includes(excerpt));
+   if(card)learn.flag(card[0]);
+ }
+ $(prefix+"r"+i).textContent=ok?"Correct":"Answer: "+BANK[m[1]]});$(prefix+"msc").textContent=s+" / "+MT.length};
+panel.querySelectorAll("[data-q]").forEach(function(bx){var q=M2[+bx.dataset.q],done=false,bs=bx.querySelectorAll(".opt");bs.forEach(function(b){b.onclick=function(){if(done)return;done=true;var j=+b.dataset.j;if(j!==q[2])learn.flag(q[0]);markAnswers(bs,j,q[2]);bx.querySelector(".fb").textContent=(j==q[2]?"Correct. ":"Not quite. ")+q[3]}})});
+}
+const practiceSets=[null,...reviews];
+practiceSets.forEach((review,index)=>{
+ const panel=document.createElement("div");
+ const button=document.createElement("button");
+ button.textContent=review?"Act "+review.act:"Full test";
+ panel.id="practice-"+index;
+ panel.hidden=index!==0;
+ button.setAttribute("aria-controls",panel.id);
+ button.setAttribute("aria-pressed",!index);
+ button.onclick=()=>{
+   for(const other of $("sets").children){
+     other.setAttribute("aria-pressed",other===button);
+     $(other.getAttribute("aria-controls")).hidden=other!==button;
+   }
+ };
+ $("sets").append(button);
+ $("test").append(panel);
+ if(!review){
+   renderSet(panel,"",MT,M2,W,P);
+   return;
+ }
+ const quotes=Q.filter(card=>card[2].startsWith(review.act+"."));
+ const matching=quotes.map(([line,speaker])=>[line,BANK.indexOf(speaker)]);
+ const analysis=quotes.map(([line,speaker,scene,meaning])=>[
+   "“"+line+"” Identify the speaker, explain the situation and discuss the significance.",
+   speaker+" · "+scene+". "+meaning
+ ]);
+ renderSet(panel,"act"+index+"-",matching,review.choices,
+   [...review.written,...analysis],[review.paragraph]);
+ const title=document.createElement("h2");
+ title.textContent="Act "+review.act+" · "+review.topic;
+ panel.prepend(title);
+});
 start();card();
 $("stats").textContent=Q.length+" cards · "+MC.length+" quiz questions";
 function route(){
  const id=location.hash.slice(1);
- if(!TABS.some(t=>t[0]===id))history.replaceState(null,"","#quotes");
+ if(!TABS.some(t=>t[0]===id))history.replaceState(null,"","#learn");
  show(location.hash.slice(1));
 }
 window.addEventListener("hashchange",route);
 window.addEventListener("load",()=>requestAnimationFrame(()=>window.scrollTo(0,0)));
+// Keep recognition errors separate from independent recall.
+const learn = (()=>{
+ const key="macbeth.recall.v1", minute=60000;
+ const kinds=["Quick recall","Quote analysis","Written answer","Paragraph plan"];
+ const cards=[];
+ function add(type,prompt,answer,checks,id=prompt){
+   cards.push({type,prompt,answer,checks,id});
+ }
+ const openQuestions=new Map([
+   [M2[0],"What device does Macbeth use when addressing the stars directly?"],
+   [MC[14],"Give an example of dramatic irony when Duncan discusses the former Thane of Cawdor."],
+   [MC[23],"What test does Malcolm set for Macduff in England, and why?"]
+ ]);
+ for(const q of [...MC,...M2]){
+   add(0,openQuestions.get(q)||q[0],q[1][q[2]]+" — "+q[3],["I recalled the key fact or term","I explained why it matters"],q[0]);
+ }
+ for(const [line,name,scene,meaning] of Q){
+   add(1,"“"+line+"”",name+" · "+scene+"\n"+meaning,
+     ["Speaker","What is happening","Why the wording matters"],line);
+ }
+ for(const r of reviews){
+   for(const [prompt,answer] of r.written)add(2,prompt,answer,["Direct answer","Specific evidence","Explanation"]);
+   add(3,...r.paragraph,["A defensible claim","Two supporting details","How each detail supports my claim"]);
+ }
+ let state={items:{},weights:[0,0,0,0,0],round:null};
+ try{
+   const data=JSON.parse(localStorage.getItem(key));
+   if(data?.items && data.weights?.length===5)state=data;
+ }catch{}
+ function save(){
+   try{localStorage.setItem(key,JSON.stringify(state))}
+   catch{$("storageNote").hidden=false}
+ }
+ const historyOf=c=>state.items[c.id]||{};
+ // Online logistic regression. Fixed log-time slope, learned intercept and format offsets.
+ // Only delayed attempts train the coefficients, so immediate retries cannot inflate them.
+ function interval(c){
+   const h=historyOf(c);
+   const base=h.quality===1 ? 720*2.6**Math.min(5,h.spaced||0) : h.quality===0.5?12:4;
+   return base*Math.exp(state.weights[0]+state.weights[c.type+1]);
+ }
+ function recall(c,now){
+   const age=Math.max(0,(now-historyOf(c).last)/minute);
+   return 1/(1+age/(4*interval(c)));
+ }
+ function due(c,now){
+   const h=historyOf(c);
+   return !!h.flag || (h.last && recall(c,now)<=0.8);
+ }
+ function flag(id){
+   if(!cards.some(c=>c.id===id))return;
+   state.items[id]={...state.items[id],flag:true};
+   save();
+ }
+ function grade(c,quality){
+   const now=Date.now(), h=historyOf(c), r=state.round;
+   const delayed=h.last && now-h.last>=30*minute;
+   if(delayed && !h.flag){
+     const error=quality-recall(c,now);
+     for(const i of [0,c.type+1]){
+       state.weights[i]=Math.min(1,Math.max(-1,state.weights[i]*0.99+0.22*error));
+     }
+   }
+   state.items[c.id]={last:now,quality,delayedSuccess:quality===1&&!!(delayed||h.delayedSuccess),spaced:quality===1?(h.spaced||0)+(delayed&&h.quality===1&&!h.flag?1:0):0};
+   r.results.push({id:c.id,quality});
+   r.current=null;
+   save();
+   render();
+ }
+ function choose(r){
+   const now=Date.now(), seen=r.results.map(x=>x.id);
+   const target=[1,0,2,0,3,1,2,0,1,0][seen.length%10];
+   const choices=cards.filter(c=>r.filter<0||c.type===r.filter).map(c=>{
+     const h=historyOf(c), last=seen.lastIndexOf(c.id);
+     const retry=last>=0 && h.quality<1 && seen.length-last>=4 && seen.filter(id=>id===c.id).length<2;
+     const fresh=!h.last;
+     let rank=retry?12:last>=0?-20:h.flag?10:due(c,now)?6+(1-recall(c,now))*2:fresh?4:1-recall(c,now);
+     if(c.type===target)rank+=1.5;
+     return {c,rank:rank+Math.random()*.1,reason:retry?"Retry":h.flag?"Missed in practice":fresh?"New":due(c,now)?"Due":"Extra practice"};
+   });
+   choices.sort((a,b)=>b.rank-a.rank);
+   const best=choices[0];
+   return {id:best.c.id,reason:best.reason};
+ }
+ const view=$("session");
+ function dashboard(results){
+   const now=Date.now(), tried=cards.filter(c=>historyOf(c).last);
+   const waiting=cards.filter(c=>due(c,now));
+   const upcoming=tried.map(c=>historyOf(c).last+interval(c)*minute);
+   const mins=Math.ceil((Math.min(...upcoming)-now)/minute);
+   const next=waiting.length?waiting.length+" due now":!tried.length?"Start with a mixed round":
+     "Next review in about "+(mins<60?mins+" min":Math.ceil(mins/60)+" hr");
+   view.innerHTML='<div class="box"><small>Adaptive practice</small><h2 id="headline"></h2><p id="advice"></p>'+
+    '<div id="coverage"></div><p class="mut" id="schedule"></p>'+
+    '<div class="settings"><label>Focus<select id="focusSet"><option value="-1">Mixed practice</option>'+
+    kinds.map((k,i)=>'<option value="'+i+'">'+k+'</option>').join("")+'</select></label>'+
+    '<label>Round<select id="length"><option value="5">5 prompts</option><option value="10" selected>10 prompts</option><option value="20">20 prompts</option></select></label>'+
+    '<button class="btn" id="begin">Start round →</button></div></div>';
+   $("headline").textContent=results?"Round complete":"What can you recall?";
+   $("advice").textContent="Try each prompt from memory. Compare your answer with the model and mark only the points you recalled unaided.";
+   $("schedule").textContent=next+" · "+tried.length+" of "+cards.length+" tried";
+   kinds.forEach((name,i)=>{
+     const pool=cards.filter(c=>c.type===i);
+     const solid=pool.filter(c=>historyOf(c).delayedSuccess&&!historyOf(c).flag).length;
+     const n=pool.filter(c=>historyOf(c).last).length;
+     $("coverage").insertAdjacentHTML("beforeend",'<div><span>'+name+'</span><b>'+n+' / '+pool.length+' tried</b><progress aria-label="'+name+' tried" max="'+pool.length+'" value="'+n+'"></progress><span>'+solid+' recalled after a delay</span></div>');
+   });
+   if(results){
+     const missed=new Set(results.filter(x=>historyOf(x).quality<1).map(x=>x.id));
+     $("advice").textContent=results.filter(x=>x.quality===1).length+" of "+results.length+" attempts fully recalled. "+
+       (missed.size?"Review these gaps, then try again after a break.":"Take a break. Try a closed-book practice test next.");
+     const list=document.createElement("ul");
+     for(const id of missed){
+       const item=document.createElement("li");
+       item.textContent=cards.find(c=>c.id===id).prompt;
+       list.append(item);
+     }
+     $("advice").after(list);
+   }
+   $("begin").onclick=()=>{
+     const filter=Number($("focusSet").value);
+     const limit=Math.min(Number($("length").value),cards.filter(c=>filter<0||c.type===filter).length);
+     state.round={filter,limit,results:[]};
+     render();
+   };
+   $("focusSet").onchange=()=>{
+     const f=Number($("focusSet").value);
+     const size=cards.filter(c=>f<0||c.type===f).length;
+     for(const o of $("length").options)o.disabled=Number(o.value)>size;
+     if(Number($("length").value)>size)$("length").value="5";
+   };
+ }
+ function render(){
+   const r=state.round;
+   if(!r)return dashboard();
+   if(r.results.length>=r.limit){
+     state.round=null;
+     save();
+     dashboard(r.results);
+     view.scrollIntoView({block:"nearest"});
+     return;
+   }
+   if(!r.current)r.current=choose(r);
+   const c=cards.find(x=>x.id===r.current.id);
+   if(!c){state.round=null;save();return dashboard()}
+   save();
+   view.innerHTML='<div class="tools"><span id="step"></span><button id="finish">End round</button></div>'+
+     '<div class="box"><small id="kind"></small><h2 id="task" tabindex="-1"></h2>'+
+     '<p id="instructions"></p><textarea id="draft" rows="4" aria-label="Your answer" placeholder="Write from memory or answer aloud…"></textarea>'+
+     '<button class="btn" id="reveal">Check my recall</button><div id="compare" hidden><h3>Model answer</h3><p id="model"></p>'+
+     '<fieldset id="criteria"><legend>What did you recall unaided?</legend></fieldset><button class="btn" id="rate">Missed · Retry later</button></div></div>';
+   $("step").textContent=(r.results.length+1)+" / "+r.limit+" · "+r.current.reason;
+   $("kind").textContent=kinds[c.type];
+   $("task").textContent=c.prompt;
+   $("instructions").textContent=["Give the answer and explain why.","Name the speaker, situation and significance.","Use a specific detail in 2–4 sentences.","Plan a paragraph with a claim, two details and analysis."][c.type];
+   $("finish").onclick=()=>{r.limit=r.results.length;render()};
+   $("reveal").onclick=()=>{
+     $("draft").readOnly=true;
+     $("reveal").hidden=true;
+     $("compare").hidden=false;
+     $("model").textContent=c.answer;
+     const checks=c.checks.map(text=>{
+       const label=document.createElement("label"), input=document.createElement("input");
+       input.type="checkbox";
+       label.append(input,text);
+       $("criteria").append(label);
+       return input;
+     });
+     function quality(){
+       if(checks.every(x=>x.checked))return 1;
+       return checks.some(x=>x.checked)?0.5:0;
+     }
+     $("criteria").onchange=()=>$("rate").textContent=quality()===1?"Recalled · Continue":quality()?"Partial · Retry later":"Missed · Retry later";
+     $("rate").onclick=()=>grade(c,quality());
+     $("compare").scrollIntoView({block:"nearest"});
+   };
+   if($("learn").classList.contains("on"))$("task").focus();
+ }
+ render();
+ return {flag,refresh(){if(!state.round)dashboard()}};
+})();
+
 route();
 document.addEventListener("keydown",event=>{
  if(event.altKey||event.ctrlKey||event.metaKey||!$("quotes").classList.contains("on"))return;
@@ -282,7 +610,7 @@ function initBlocks(){
  const shapes=["11","111","1111","11/11","10/11","10/10/11","111/010"];
  const speakers=[...new Set(Q.map(card=>card[1]))];
  const questions=MC.concat(Q.map(([quote,name,scene])=>[
-   'Who says “'+quote+'”', [name,...sh(speakers.filter(s=>s!==name)).slice(0,3)],0,scene
+   'Who says “'+quote+'”', [name,...sh(speakers.filter(s=>s!==name)).slice(0,3)],0,scene,quote
  ]));
  let queue, current, piece, score, lines, occupied;
  const cells=Array.from({length:49},(_,i)=>{
@@ -328,6 +656,7 @@ function initBlocks(){
    prompt("Earn a piece",question);
    sh(Object.keys(choices)).forEach(k=>action(choices[k],()=>{
      if(Number(k)===key)return earn();
+     learn.flag(current[4]||question);
      queue.splice(3,0,current);
      prompt("Answer · "+choices[key],why);
      action("Next question",()=>ask());
