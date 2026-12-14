@@ -121,11 +121,23 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
 #typepad{position:relative;padding:16px 6px;border-block:1px solid var(--line)}
 #typepad:focus-within{border-color:var(--blue)}
 #keys{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:text;resize:none;font-size:16px}
-#passage{font:clamp(19px,3.3vw,27px)/1.65 monospace;color:var(--mut);max-height:4.95em;overflow:hidden;position:relative;overflow-wrap:anywhere}
-#passage span{opacity:.62}
-#passage .typed{opacity:1;color:var(--ink)}
-#passage .mistake{opacity:1;color:var(--bad);box-shadow:inset 0 -3px var(--bad)}
-#passage .cursor{box-shadow:inset 3px 0 var(--blue);opacity:1}
+#typeWindow{font:clamp(19px,3.3vw,27px)/1.7 ui-monospace,"DejaVu Sans Mono",monospace;overflow:hidden;max-height:6.8em}
+#typeTrack{position:relative;transition:transform 130ms ease-out}
+#passage{color:color-mix(in srgb,var(--mut) 74%,var(--card));user-select:none}
+#passage [data-first]{padding-inline:15px 4px;position:static}
+#passage [data-first]::before{content:"";position:absolute;margin-left:-14px;margin-top:.38em;background:var(--blue);width:4px;height:.92em;border-radius:3px;opacity:.6}
+#passage .word{display:inline-block;vertical-align:top;white-space:nowrap}
+#passage .typed{color:var(--ink)}
+#passage .extra,#passage .mistake{color:var(--bad)}
+#passage .extra{opacity:.7}
+#passage .missed{text-decoration:underline var(--bad) 2px;text-underline-offset:.23em}
+#caret{position:absolute;width:2.5px;height:1.15em;margin:.275em 0 0 -1px;background:var(--blue);border-radius:4px;pointer-events:none;transition:left 65ms linear;opacity:0}
+#typepad:focus-within #caret{opacity:1}
+#typepad:focus-within:not(.moving) #caret{animation:pulseCaret 1.1s ease-in-out infinite}
+@keyframes pulseCaret{50%{opacity:.18}}
+#typepad.moving #keys{cursor:none}
+#metrics{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#caret,#typeTrack{transition:none!important;animation:none!important}}
 #notice{text-align:center;margin-top:14px}
 #typing .row{margin-top:18px;flex-wrap:wrap}
 #recap h3{margin-top:0}
@@ -134,10 +146,6 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
 @media(max-width:550px){#metrics{font-size:12px}#metrics b,#seconds{font-size:16px}.typebar{row-gap:12px}#durations{width:100%}#durations button{flex:1}}
 #typing [hidden]{display:none}
 #keys{padding:0;border:0;resize:none}
-#passage{max-height:6.6em}
-#passage [data-break]{white-space:pre}
-#passage [data-break]::after{content:"\A";white-space:pre}
-#passage [data-first]{border-left:4px solid var(--blue);padding-left:.45em}
 .report,.breakdown,.totals,#readout{display:flex;gap:18px;align-items:center}
 .report,.breakdown{margin:24px 0;color:var(--mut);font:15px monospace}
 .totals{flex-direction:column;align-items:start}
@@ -230,7 +238,7 @@ section{margin-top:18px}.box,#qbox{padding:14px}progress{width:60px}
   </div>
   <div id="result" hidden></div>
   <div id="typepad" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">
-   <div id="passage"></div>
+   <div id="typeWindow"><div id="typeTrack"><div id="passage"></div><div id="caret"></div></div></div>
    <div id="keys" tabindex="0" role="group" aria-label="Type the words above" aria-describedby="passage" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false"></div>
   </div>
   <p class="mut" id="notice" role="status"></p>
@@ -669,7 +677,7 @@ function initTyping(){
    for(const name of ["autocomplete","autocapitalize","autocorrect"])field.setAttribute(name,"off");
    $("keys").replaceWith(field);
  }
- let events=[];
+ let events=[], words=[], rendered=0, lastWord=0, idle;
  const input=$("keys"), passage=$("passage"), controls=$("durations");
  const clean=text=>text.toLowerCase().replace(/-/g," ").replace(/[^a-z ]/g,"").replace(/ +/g," ").trim();
  let duration=0, lines=[], target, typed, attempts, hits, correct, elapsed, started, timer, finished;
@@ -699,34 +707,77 @@ function initTyping(){
    for(const b of controls.children)b.setAttribute("aria-pressed",Number(b.dataset.time)===duration);
    $("recap").replaceChildren();
    $("notice").textContent=duration?"One space between quotes · Each blue bar starts a quote":"Type to start · Letters and spaces only";
+   words=[];
+   rendered=lastWord=0;
+   $("typepad").classList.remove("moving");
    passage.replaceChildren();
    draw();
    stats();
  }
- function draw(previous=""){
+ function buildWords(){
    const fragment=document.createDocumentFragment();
-   for(let i=passage.children.length;i<target.length;i++){
-     const span=document.createElement("span");
-     if(lines.some(line=>line.start===i))span.dataset.first="";
-     if(lines.some(line=>line.start===i+1))span.dataset.break="";
-     span.textContent=target[i];
-     fragment.append(span);
+   for(const {card,start} of lines.slice(rendered)){
+     if(start)fragment.append(" ");
+     const line=document.createElement("div");
+     line.dataset.first="";
+     for(const text of clean(card[0]).split(" ")){
+       if(line.childElementCount)line.append(" ");
+       const node=document.createElement("span");
+       node.className="word";
+       node.textContent=text;
+       line.append(node);
+       words.push({text,node,start:start+line.textContent.length-text.length});
+     }
+     fragment.append(line);
    }
+   rendered=lines.length;
    passage.append(fragment);
-   correct=0;
-   for(let i=0;i<Math.min(target.length,Math.max(previous.length,typed.length)+1);i++){
-     const span=passage.children[i];
-     if(i<typed.length){
-       const hit=typed[i]===target[i];
-       span.className=hit?"typed":"mistake";
-       if(hit)correct++;
-     }else span.className=i===typed.length?"cursor":"";
+ }
+ function draw(previous=""){
+   if(rendered!==lines.length)buildWords();
+   const parts=typed.split(" ");
+   const active=parts.length-1;
+   // Keep the rest of the passage untouched on each keystroke.
+   const first=Math.min(active,previous.split(" ").length-1);
+   for(let i=first;i<=Math.max(active,lastWord);i++){
+     const {text,node}=words[i];
+     const value=parts[i]||"";
+     node.classList.toggle("missed",i<active&&text!==value);
+     if(i>active){node.textContent=text;continue}
+     const letters=document.createDocumentFragment();
+     for(let j=0;j<Math.max(value.length,text.length);j++){
+       const letter=document.createElement("span");
+       letter.textContent=text[j]||value[j];
+       if(j<value.length)letter.className=j>=text.length?"extra":value[j]===text[j]?"typed":"mistake";
+       letters.append(letter);
+     }
+     node.replaceChildren(letters);
    }
+   lastWord=active;
+   correct=0;
+   parts.forEach((value,i)=>{
+     const expected=words[i].text;
+     if(i<active){
+       if(value===expected)correct+=expected.length+1;
+     }else for(let j=0;j<value.length;j++)if(value[j]===expected[j])correct++;
+   });
    follow();
  }
  function follow(){
-   const cursor=passage.children[typed.length];
-   if(cursor)passage.scrollTop=Math.max(0,cursor.offsetTop-parseFloat(getComputedStyle(passage).lineHeight));
+   if(finished||!passage.offsetWidth)return;
+   const node=words[lastWord].node;
+   const column=typed.length-typed.lastIndexOf(" ")-1;
+   const letter=node.children[column]||node.lastElementChild;
+   const x=letter.offsetLeft+(column===node.childElementCount?letter.offsetWidth:0);
+   const y=node.offsetTop;
+   const height=parseFloat(getComputedStyle(node).lineHeight);
+   const shift=Math.min(Math.max(0,y-height),Math.max(0,passage.offsetHeight-$("typeWindow").clientHeight));
+   const caret=$("caret");
+   // Snap horizontally on a wrap instead of sweeping back across the text.
+   caret.style.transitionDuration=caret.offsetTop===y?"65ms":"0ms";
+   caret.style.left=x+"px";
+   caret.style.top=y+"px";
+   $("typeTrack").style.transform="translateY("+(-shift)+"px)";
  }
  function stats(){
    const ms=duration?Math.min(elapsed,duration*1000):elapsed;
@@ -831,14 +882,14 @@ function initTyping(){
    results();
    $("fresh").focus({preventScroll:true});
    $("result").scrollIntoView({block:"nearest"});
-   passage.querySelector(".cursor")?.classList.remove("cursor");
+
    stats();
    $("notice").textContent="Explore the graph for split times · Errors include corrected keys";
    const heading=document.createElement("h3");
    heading.textContent="Who said each line and why?";
    $("recap").append(heading);
    for(const {card,start} of lines){
-     if(start>=typed.length)break;
+     if(start>words[lastWord].start)break;
      const [line,name,scene,meaning]=card;
      const detail=document.createElement("details"), summary=document.createElement("summary");
      summary.textContent="“"+line+"”";
@@ -854,6 +905,12 @@ function initTyping(){
  input.onpaste=input.ondrop=e=>e.preventDefault();
  input.onkeydown=e=>{
    if(e.key==="Escape"){e.preventDefault();reset(true);return}
+   if(e.key==="Backspace"&&(e.ctrlKey||e.altKey||e.metaKey)){
+     e.preventDefault();
+     input.value=typed.replace(/[^ ]+ *$/,"");
+     input.oninput(e);
+     return;
+   }
    if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
    if(!touch && (e.key==="Backspace"||/^[a-z ]$/i.test(e.key))){
      e.preventDefault();
@@ -870,34 +927,57 @@ function initTyping(){
    if(e.isComposing||finished)return;
    tick();
    if(finished)return;
-   const next=input.value.toLowerCase().replace(/[^a-z ]/g,"").slice(0,target.length);
+   const next=input.value.toLowerCase().replace(/[^a-z ]/g,"").replace(/^ +/,"").replace(/ +/g," ");
+   const parts=next.split(" ");
+   const index=parts.length-1;
+   if(index>=words.length||parts[index].length>words[index].text.length+6){
+     input.value=typed;
+     if(!duration&&index>=words.length){
+       if(typed.split(" ").at(-1).length<words.at(-1).text.length){
+         attempts++;
+         events.push({time:elapsed,correct,keys:1,errors:1});
+       }
+       finish();
+     }
+     return;
+   }
    input.value=next;
    if(next===typed)return;
+   $("typepad").classList.add("moving");
+   clearTimeout(idle);
+   idle=setTimeout(()=>$("typepad").classList.remove("moving"),650);
    if(started===null){
      started=performance.now();
      timer=setInterval(tick,100);
-     $("notice").textContent="Backspace to correct · Esc to retry";
+     $("notice").textContent=touch?"Space advances to the next word":"Ctrl + Backspace clears a word · Esc retries";
    }
    const priorErrors=attempts-hits;
    let shared=0;
    while(shared<next.length&&typed[shared]===next[shared])shared++;
-   for(let i=shared;i<next.length;i++){
+   const prefix=next.slice(0,shared).split(" ");
+   let wi=prefix.length-1, col=prefix.at(-1).length;
+   for(const key of next.slice(shared)){
      attempts++;
-     if(next[i]===target[i])hits++;
+     const expected=words[wi].text;
+     if(key===" "){
+       if(col===expected.length)hits++;
+       wi++;
+       col=0;
+     }else if(key===expected[col++])hits++;
    }
    const previous=typed;
    typed=next;
-   if(duration&&target.length-typed.length<150)sh(Q).forEach(appendLine);
+   if(duration&&words.length-index<30)sh(Q).forEach(appendLine);
    draw(previous);
    events.push({time:elapsed,correct,keys:next.length-shared,errors:attempts-hits-priorErrors});
    stats();
-   if(!duration&&typed.length===target.length)finish();
+   if(!duration&&index===words.length-1&&parts[index]===words[index].text)finish();
  };
  input.onblur=pause;
  input.onfocus=follow;
  window.addEventListener("blur",pause);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
- window.addEventListener("resize",follow);
+ new ResizeObserver(follow).observe(passage);
  for(const b of controls.children)b.onclick=()=>{
    duration=Number(b.dataset.time);
    reset();
