@@ -344,7 +344,7 @@ function show(id){if(id==="typing"&&matchMedia("(pointer:fine)").matches)request
 window.scrollTo(0,0);}
 $("plot").innerHTML=PLOT.map(function(a,i){return"<details"+(i?"":" open")+"><summary>"+a[0]+"</summary><ul>"+a[1].map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul></details>"}).join("");
 $("chars").innerHTML="<h2>Characters</h2>"+CH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("")+"<h2>Themes and techniques</h2>"+TH.map(function(c){return'<div class="box"><h3>'+c[0]+"</h3><p>"+c[1]+"</p></div>"}).join("");
-var deck=Q.slice(),ci=0,flip=false;
+var deck=sh(Q),ci=0,flip=false;
 function card(){
 $("fc").setAttribute("aria-pressed",flip);
 $("progress").max=deck.length;
@@ -634,11 +634,14 @@ const coach=(()=>{
  return {attach};
 })();
 
-function renderSet(panel,prefix,MT,M2,W,P){
+function renderSet(panel,prefix,matching,multiple,written,paragraphs){
+ // Keep each question with its answer and leave the shared study banks untouched.
+ const MT=sh(matching), M2=sh(multiple), W=sh(written), P=sh(paragraphs);
+ const speakerOrder=sh(Object.keys(BANK));
 let h='<h2>Part A · Identify the speaker</h2><p class="mut">Names may be used more than once.</p>';
-MT.forEach(function(m,i){h+='<div class="box"><p>'+(i+1)+'. &ldquo;'+m[0]+'&rdquo;</p><select aria-label="Speaker for quote '+(i+1)+'" id="'+prefix+'m'+i+'"><option value="">Choose speaker</option>'+BANK.map(function(b,j){return'<option value="'+j+'">'+b+'</option>'}).join('')+'</select> <span id="'+prefix+'r'+i+'"></span></div>'});
+MT.forEach(function(m,i){h+='<div class="box"><p>'+(i+1)+'. &ldquo;'+m[0]+'&rdquo;</p><select aria-label="Speaker for quote '+(i+1)+'" id="'+prefix+'m'+i+'"><option value="">Choose speaker</option>'+speakerOrder.map(function(j){return'<option value="'+j+'">'+BANK[j]+'</option>'}).join('')+'</select> <span id="'+prefix+'r'+i+'"></span></div>'});
 h+='<button class="btn" id="'+prefix+'mchk">Check matching</button> <b role="status" id="'+prefix+'msc"></b><h2>Part B: Multiple choice</h2>';
-M2.forEach(function(q,i){h+='<div class="box" data-q="'+i+'"><p>'+(i+1)+'. '+q[0]+'</p>'+q[1].map(function(t,j){return'<button class="opt" data-j="'+j+'">'+t+'</button>'}).join('')+'<div role="status" class="fb"></div></div>'});
+M2.forEach(function(q,i){h+='<div class="box" data-q="'+i+'"><p>'+(i+1)+'. '+q[0]+'</p>'+sh(Object.keys(q[1])).map(function(j){return'<button class="opt" data-j="'+j+'">'+q[1][j]+'</button>'}).join('')+'<div role="status" class="fb"></div></div>'});
 function wr(arr,rows){return arr.map(function(q,i){return'<div class="box"><p>'+(i+1)+'. '+q[0]+'</p><textarea aria-label="'+(rows===4?"Written answer ":"Paragraph ")+(i+1)+'" rows="'+rows+'" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea><details><summary>Model answer</summary><p style="padding:0 14px 10px">'+q[1]+'</p></details></div>'}).join('')}
 h+='<h2>Part C: Written answer</h2><p class="mut">2 to 4 sentences each.</p>'+wr(W,4)+'<h2>Part D: Paragraph response</h2><p class="mut">Use specific quotes and details.</p>'+wr(P,8);
 panel.innerHTML=h;
@@ -672,7 +675,8 @@ function updateScore(){
      for(const box of missed){
        delete box.dataset.result;
        box.querySelector(".fb").textContent="";
-       for(const b of box.querySelectorAll(".opt")){
+       for(const b of sh([...box.querySelectorAll(".opt")])){
+         box.insertBefore(b,box.querySelector(".fb"));
          b.disabled=false;
          b.classList.remove("bad","good");
        }
@@ -685,12 +689,13 @@ function updateScore(){
 }
 group.forEach(box=>{
  const q=M2[+box.dataset.q], buttons=box.querySelectorAll(".opt");
- buttons.forEach((button,j)=>button.onclick=()=>{
+ buttons.forEach(button=>button.onclick=()=>{
+   const j=Number(button.dataset.j);
    if(box.dataset.result)return;
    const right=j===q[2];
    box.dataset.result=right?"hit":"miss";
    if(!right)learn.flag(q[0]);
-   markAnswers(buttons,j,q[2]);
+   markAnswers(buttons,[...buttons].indexOf(button),[...buttons].findIndex(b=>Number(b.dataset.j)===q[2]));
    box.querySelector(".fb").textContent=(right?"Correct. ":"You chose “"+q[1][j]+"”. Answer · "+q[1][q[2]]+". ")+q[3];
    updateScore();
  });
@@ -715,6 +720,18 @@ practiceSets.forEach((review,index)=>{
  };
  $("sets").append(button);
  $("test").append(panel);
+ function newSet(){
+   const hasWork=panel.querySelector("[data-result]")||
+     [...panel.querySelectorAll("textarea,select")].some(field=>field.value);
+   if(hasWork&&!confirm("Shuffle this set and clear its answers? Other sets will stay as they are."))return;
+   populate();
+   const shuffle=document.createElement("button");
+   shuffle.textContent="Shuffle this set";
+   shuffle.onclick=newSet;
+   panel.prepend(shuffle);
+ }
+ newSet();
+ function populate(){
  if(!review){
    renderSet(panel,"",MT,M2,W,P);
    return;
@@ -730,6 +747,7 @@ practiceSets.forEach((review,index)=>{
  const title=document.createElement("h2");
  title.textContent="Act "+review.act+" · "+review.topic;
  panel.prepend(title);
+ }
 });
 start();card();
 $("stats").textContent=Q.length+" cards · "+MC.length+" quiz questions";
@@ -811,7 +829,9 @@ const learn = (()=>{
  }
  function choose(r){
    const now=Date.now(), seen=r.results.map(x=>x.id);
-   const target=[1,0,2,0,3,1,2,0,1,0][seen.length%10];
+   // Preserve the format balance while changing the order every ten prompts.
+   if(!r.mix || seen.length%10===0)r.mix=sh([1,0,2,0,3,1,2,0,1,0]);
+   const target=r.mix[seen.length%10];
    const choices=cards.filter(c=>r.filter<0||c.type===r.filter).map(c=>{
      const h=historyOf(c), last=seen.lastIndexOf(c.id);
      const retry=last>=0 && h.quality<1 && seen.length-last>=4 && seen.filter(id=>id===c.id).length<2;
